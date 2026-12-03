@@ -3,12 +3,14 @@ import 'package:flutter/material.dart';
 import 'package:gym_hub/constants.dart';
 import 'package:gym_hub/firebase_options.dart';
 import 'package:gym_hub/ruta/rutas.dart';
+import 'package:gym_hub/services/local_database.dart';
 
 import 'package:intl/date_symbol_data_local.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  await LocalDatabase.init();
   await initializeDateFormatting('es');
   runApp(const MyApp());
 }

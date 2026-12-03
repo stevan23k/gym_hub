@@ -1,36 +1,110 @@
+import 'dart:async';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/foundation.dart';
 import 'package:gym_hub/models/day.dart';
 import 'package:gym_hub/services/firebase_paths.dart';
+import 'package:gym_hub/services/local_database.dart';
+import 'package:gym_hub/services/sync_service.dart';
 
-/// Rutina de cada día guardada en Firestore bajo users/{uid}/routines/{dia}.
+/// Rutina de cada día. SQLite es la fuente local y Firestore la remota.
 class RoutinesService {
-  /// Las rutinas arrancan vacías: el usuario agrega sus propios ejercicios.
-  static const List<RoutineExercise> _iniciales = [];
-
   static DocumentReference<Map<String, dynamic>> _dayRef(String day) =>
       FirebasePaths.routines(FirebasePaths.uid).doc(day);
 
-  static DayRoutine _routineFrom(
-    DocumentSnapshot<Map<String, dynamic>> snap,
-    String day,
-  ) {
-    if (!snap.exists || snap.data() == null) {
-      return DayRoutine(name: day, exercises: _iniciales);
+  /// Rutina en tiempo real: emite primero lo guardado en SQLite y después
+  /// aplica los cambios que lleguen de Firestore.
+  static Stream<DayRoutine> watchDay(String day) {
+    final uid = FirebasePaths.uid;
+    final controller = StreamController<DayRoutine>();
+    StreamSubscription<String>? localSub;
+    StreamSubscription<DocumentSnapshot<Map<String, dynamic>>>? remoteSub;
+
+    Future<void> emitirLocal() async {
+      try {
+        final routine =
+            await LocalDatabase.getRoutine(uid, day) ?? DayRoutine(name: day);
+        if (!controller.isClosed) controller.add(routine);
+      } catch (e) {
+        if (!controller.isClosed) controller.addError(e);
+      }
     }
-    return DayRoutine.fromJson(snap.data()!);
+
+    controller.onListen = () {
+      unawaited(emitirLocal());
+      localSub = LocalDatabase.changes
+          .where((tabla) => tabla == 'routines')
+          .listen((_) => unawaited(emitirLocal()));
+
+      remoteSub = _dayRef(day).snapshots().listen(
+        (snap) async {
+          try {
+            // No pisar cambios hechos sin conexión que aún no se enviaron.
+            if (await LocalDatabase.isRoutinePending(uid, day)) return;
+
+            // Un documento inexistente en caché no significa que no exista
+            // en el servidor; se conserva lo que ya hay en SQLite.
+            if (!snap.exists && snap.metadata.isFromCache) return;
+
+            final routine = snap.exists
+                ? DayRoutine.fromJson(snap.data()!)
+                : DayRoutine(name: day);
+            await LocalDatabase.saveRoutine(
+              uid: uid,
+              day: day,
+              routine: routine,
+              pending: false,
+            );
+            if (!snap.metadata.isFromCache) {
+              unawaited(SyncService.pushPending());
+            }
+          } catch (e) {
+            debugPrint('No se pudo guardar la rutina en SQLite: $e');
+          }
+        },
+        onError: (Object e) {
+          // Sin conexión se sigue usando la copia local.
+          debugPrint('Firestore rutina: $e');
+        },
+      );
+    };
+
+    controller.onCancel = () async {
+      await localSub?.cancel();
+      await remoteSub?.cancel();
+    };
+
+    return controller.stream;
   }
 
-  /// Rutina en tiempo real del día indicado para el usuario actual.
-  static Stream<DayRoutine> watchDay(String day) =>
-      _dayRef(day).snapshots().map((snap) => _routineFrom(snap, day));
+  /// Lectura puntual: primero SQLite, después Firestore si no hay copia local.
+  static Future<DayRoutine> getDay(String day) async {
+    final uid = FirebasePaths.uid;
+    final local = await LocalDatabase.getRoutine(uid, day);
+    if (local != null) return local;
 
-  /// Lectura puntual de la rutina del día.
-  static Future<DayRoutine> getDay(String day) async =>
-      _routineFrom(await _dayRef(day).get(), day);
+    try {
+      final snap = await _dayRef(day).get();
+      if (snap.exists) {
+        final routine = DayRoutine.fromJson(snap.data()!);
+        await LocalDatabase.saveRoutine(
+          uid: uid,
+          day: day,
+          routine: routine,
+          pending: false,
+        );
+        return routine;
+      }
+    } catch (e) {
+      debugPrint('No se pudo leer la rutina remota: $e');
+    }
 
-  /// Agrega un ejercicio de forma atómica (seguro si se guarda desde varios dispositivos).
+    return DayRoutine(name: day);
+  }
+
+  /// Agrega un ejercicio localmente y lo encola para Firestore.
   static Future<void> addExercise(String day, RoutineExercise exercise) async {
-    final ref = _dayRef(day);
+    final uid = FirebasePaths.uid;
     final toAdd = exercise.id.isEmpty
         ? RoutineExercise(
             id: DateTime.now().microsecondsSinceEpoch.toString(),
@@ -41,17 +115,8 @@ class RoutinesService {
           )
         : exercise;
 
-    await FirebasePaths.db.runTransaction((transaction) async {
-      final routine = _routineFrom(await transaction.get(ref), day);
-      final updated = DayRoutine(
-        name: routine.name,
-        exercises: [...routine.exercises, toAdd],
-      );
-      transaction.set(ref, {
-        ...updated.toJson(),
-        'updatedAt': FieldValue.serverTimestamp(),
-      });
-    });
+    await LocalDatabase.addExercise(uid, day, toAdd);
+    unawaited(SyncService.pushPending());
   }
 
   /// Reemplaza el ejercicio en la posición indicada (mantiene su id).
@@ -60,38 +125,15 @@ class RoutinesService {
     int index,
     RoutineExercise exercise,
   ) async {
-    final ref = _dayRef(day);
-    await FirebasePaths.db.runTransaction((transaction) async {
-      final routine = _routineFrom(await transaction.get(ref), day);
-      if (index < 0 || index >= routine.exercises.length) return;
-      final updated = DayRoutine(
-        name: routine.name,
-        exercises: [
-          for (var i = 0; i < routine.exercises.length; i++)
-            i == index ? exercise : routine.exercises[i],
-        ],
-      );
-      transaction.set(ref, {
-        ...updated.toJson(),
-        'updatedAt': FieldValue.serverTimestamp(),
-      });
-    });
+    final uid = FirebasePaths.uid;
+    await LocalDatabase.updateExercise(uid, day, index, exercise);
+    unawaited(SyncService.pushPending());
   }
 
   /// Elimina el ejercicio en la posición indicada.
   static Future<void> removeExercise(String day, int index) async {
-    final ref = _dayRef(day);
-    await FirebasePaths.db.runTransaction((transaction) async {
-      final routine = _routineFrom(await transaction.get(ref), day);
-      if (index < 0 || index >= routine.exercises.length) return;
-      final updated = DayRoutine(
-        name: routine.name,
-        exercises: [...routine.exercises]..removeAt(index),
-      );
-      transaction.set(ref, {
-        ...updated.toJson(),
-        'updatedAt': FieldValue.serverTimestamp(),
-      });
-    });
+    final uid = FirebasePaths.uid;
+    await LocalDatabase.removeExercise(uid, day, index);
+    unawaited(SyncService.pushPending());
   }
 }

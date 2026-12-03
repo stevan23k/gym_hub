@@ -1,19 +1,39 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
 import 'package:gym_hub/services/firebase_paths.dart';
+import 'package:gym_hub/services/local_database.dart';
 
 /// Racha de días consecutivos con al menos un ejercicio completado.
 class StreakService {
-  /// La racha se cuenta hasta hoy. Si hoy todavía no se entrenó, se muestra
-  /// la racha terminada ayer (para no perderla a primera hora del día).
+  /// La racha se calcula con el historial guardado en SQLite y se actualiza
+  /// automáticamente cuando cambia.
   static Stream<int> watchStreak() {
-    return FirebasePaths.history(FirebasePaths.uid).snapshots().map((snap) {
-      final diasEntrenados = snap.docs
-          .where(
-            (doc) => (doc.data()['completed'] as List? ?? const []).isNotEmpty,
-          )
-          .map((doc) => doc.id)
-          .toSet();
-      return calcular(diasEntrenados);
-    });
+    final uid = FirebasePaths.uid;
+    final controller = StreamController<int>();
+    StreamSubscription<String>? localSub;
+
+    Future<void> emitir() async {
+      try {
+        final dias = await LocalDatabase.completedDates(uid);
+        if (!controller.isClosed) controller.add(calcular(dias));
+      } catch (e) {
+        if (!controller.isClosed) controller.addError(e);
+        debugPrint('No se pudo calcular la racha: $e');
+      }
+    }
+
+    controller.onListen = () {
+      unawaited(emitir());
+      localSub = LocalDatabase.changes
+          .where((tabla) => tabla == 'history')
+          .listen((_) => unawaited(emitir()));
+    };
+    controller.onCancel = () async {
+      await localSub?.cancel();
+    };
+
+    return controller.stream;
   }
 
   /// Calcula la racha a partir de las claves de fecha "yyyy-MM-dd".
