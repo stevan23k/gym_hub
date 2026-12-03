@@ -17,6 +17,15 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.13.1"
+  audio_control:
+    dependency: "direct main"
+    description:
+      path: "."
+      ref: "730c61d68cfb134c301f5a151e5a7f08660e6cce"
+      resolved-ref: "730c61d68cfb134c301f5a151e5a7f08660e6cce"
+      url: "https://github.com/alexmod20/audio_control.git"
+    source: git
+    version: "0.0.2"
   boolean_selector:
     dependency: transitive
     description:

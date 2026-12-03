@@ -42,6 +42,10 @@ dependencies:
   cloud_firestore: ^7.2.0
   sqflite: ^2.4.6
   path: ^1.9.1
+  audio_control:
+    git:
+      url: https://github.com/alexmod20/audio_control.git
+      ref: 730c61d68cfb134c301f5a151e5a7f08660e6cce
 
 dev_dependencies:
   flutter_test:
