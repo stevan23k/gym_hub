@@ -6,6 +6,8 @@ import '../day_banner.dart';
 
 import 'package:flutter/material.dart';
 import 'package:gym_hub/constants.dart';
+import 'package:gym_hub/models/day_progress.dart';
+import 'package:gym_hub/services/calendar_service.dart';
 import 'package:intl/intl.dart';
 
 class Body extends StatefulWidget {
@@ -69,6 +71,11 @@ class ContainersMain extends StatefulWidget {
 class _ContainersMainState extends State<ContainersMain> {
   int? _selected;
 
+  /// Avance en tiempo real de cada día de la semana actual.
+  late final List<Stream<DayProgress>> _progressStreams = [
+    for (final day in _diasSemana) CalendarService.watchDay(day),
+  ];
+
   DayCardVariant _variantFor(int index) {
     if (index + 1 == _selected) return DayCardVariant.selected;
     if (index + 1 == widget.weekday) return DayCardVariant.today;
@@ -80,18 +87,22 @@ class _ContainersMainState extends State<ContainersMain> {
     return Column(
       children: [
         for (var i = 0; i < _diasSemana.length; i++)
-          DayCard(
-            day: _diasSemana[i],
-            variant: _variantFor(i),
-            onTap: () {
-              setState(() => _selected = i + 1);
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => InfoDayScreen(dayName: _diasSemana[i]),
-                ),
-              );
-            },
+          StreamBuilder<DayProgress>(
+            stream: _progressStreams[i],
+            builder: (context, snapshot) => DayCard(
+              day: _diasSemana[i],
+              variant: _variantFor(i),
+              progress: snapshot.data,
+              onTap: () {
+                setState(() => _selected = i + 1);
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => InfoDayScreen(dayName: _diasSemana[i]),
+                  ),
+                );
+              },
+            ),
           ),
       ],
     );

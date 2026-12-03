@@ -1,10 +1,59 @@
+import 'dart:async';
+
 import 'package:gym_hub/constants.dart';
+import 'package:gym_hub/models/day.dart';
 import 'package:gym_hub/models/day_progress.dart';
 import 'package:gym_hub/services/firebase_paths.dart';
 import 'package:gym_hub/services/history_service.dart';
 import 'package:gym_hub/services/routines_service.dart';
 
 class CalendarService {
+  /// Avance en tiempo real de un día de la semana actual.
+  ///
+  /// Combina la rutina del día (total de ejercicios) con su historial
+  /// (ejercicios completados) y vuelve a emitir cuando cambia cualquiera.
+  static Stream<DayProgress> watchDay(String dayName) {
+    final date = FirebasePaths.dateForDay(dayName);
+    final key = FirebasePaths.dateKey(date);
+    final controller = StreamController<DayProgress>();
+    StreamSubscription<DayRoutine>? routineSub;
+    StreamSubscription<Set<String>>? historySub;
+    DayRoutine? routine;
+    Set<String>? completed;
+
+    void emit() {
+      if (controller.isClosed || routine == null || completed == null) return;
+      final total = routine!.exercises.length;
+      final done = routine!.exercises
+          .where((exercise) => completed!.contains(exercise.storageId))
+          .length;
+      controller.add(
+        DayProgress(
+          date: key,
+          completed: total > 0 && done > total ? total : done,
+          total: total,
+        ),
+      );
+    }
+
+    controller.onListen = () {
+      routineSub = RoutinesService.watchDay(dayName).listen((value) {
+        routine = value;
+        emit();
+      }, onError: controller.addError);
+      historySub = HistoryService.watchDay(date).listen((value) {
+        completed = value;
+        emit();
+      }, onError: controller.addError);
+    };
+    controller.onCancel = () async {
+      await routineSub?.cancel();
+      await historySub?.cancel();
+    };
+
+    return controller.stream;
+  }
+
   static Stream<List<DayProgress>> watchMonth(DateTime month) async* {
     await for (final snapshot in HistoryService.historySnapshotsInMonth(
       month,
