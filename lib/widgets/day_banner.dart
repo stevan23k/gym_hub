@@ -5,15 +5,21 @@ import 'dart:typed_data';
 import 'package:audio_control/media_info.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
-import 'package:gym_hub/constants.dart';
 import 'package:gym_hub/services/media_service.dart';
 import 'package:gym_hub/services/streak_service.dart';
 import 'package:intl/intl.dart';
 
 class DayBanner extends StatefulWidget {
-  const DayBanner({super.key, required this.title});
+  const DayBanner({
+    super.key,
+    required this.title,
+    this.color,
+    this.foregroundColor,
+  });
 
   final String title;
+  final Color? color;
+  final Color? foregroundColor;
 
   @override
   State<DayBanner> createState() => _DayBannerState();
@@ -55,42 +61,73 @@ class _DayBannerState extends State<DayBanner> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final accent = widget.color ?? scheme.primary;
+    final foreground = widget.foregroundColor ?? scheme.onPrimary;
     final size = MediaQuery.of(context).size;
+
     return ClipRRect(
       borderRadius: const BorderRadius.only(
         bottomLeft: Radius.circular(60),
         bottomRight: Radius.circular(60),
       ),
-      child: Container(
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 220),
         height: math.max(size.height * 0.2 - 50, 150),
-        color: kPrimaryColor,
-        child: Stack(
-          children: [
-            PageView(
-              controller: _pageController,
-              onPageChanged: (page) => setState(() => _page = page),
-              children: [
-                _TodayPage(title: widget.title, hour: _hour),
-                const _MediaPage(),
-              ],
-            ),
-            Positioned(
-              left: 0,
-              right: 0,
-              bottom: 5,
-              child: _PageIndicator(
-                page: _page,
-                onSelected: (page) => _pageController.animateToPage(
-                  page,
-                  duration: const Duration(milliseconds: 250),
-                  curve: Curves.easeOut,
+        color: accent,
+        child: _BannerColors(
+          foreground: foreground,
+          accent: accent,
+          child: Stack(
+            children: [
+              PageView(
+                controller: _pageController,
+                onPageChanged: (page) => setState(() => _page = page),
+                children: [
+                  _TodayPage(title: widget.title, hour: _hour),
+                  const _MediaPage(),
+                ],
+              ),
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: 5,
+                child: _PageIndicator(
+                  page: _page,
+                  onSelected: (page) => _pageController.animateToPage(
+                    page,
+                    duration: const Duration(milliseconds: 250),
+                    curve: Curves.easeOut,
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
+  }
+}
+
+/// Colores derivados del acento del banner para que todos sus elementos
+/// mantengan contraste sin usar blancos fijos.
+class _BannerColors extends InheritedWidget {
+  const _BannerColors({
+    required this.foreground,
+    required this.accent,
+    required super.child,
+  });
+
+  final Color foreground;
+  final Color accent;
+
+  static _BannerColors of(BuildContext context) {
+    return context.dependOnInheritedWidgetOfExactType<_BannerColors>()!;
+  }
+
+  @override
+  bool updateShouldNotify(_BannerColors oldWidget) {
+    return foreground != oldWidget.foreground || accent != oldWidget.accent;
   }
 }
 
@@ -102,6 +139,8 @@ class _TodayPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = _BannerColors.of(context);
+
     return Padding(
       padding: const EdgeInsets.only(left: 35, right: 24, bottom: 10),
       child: Column(
@@ -110,23 +149,30 @@ class _TodayPage extends StatelessWidget {
         children: [
           Text(
             title,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 48,
               fontWeight: FontWeight.bold,
-              color: Colors.white,
+              color: palette.foreground,
             ),
           ),
           const SizedBox(height: 8),
           Row(
             children: [
-              const Icon(LucideIcons.clock, color: Colors.grey, size: 20),
+              Icon(
+                LucideIcons.clock,
+                color: palette.foreground.withValues(alpha: 0.7),
+                size: 20,
+              ),
               const SizedBox(width: 6),
               Text(
                 hour,
-                style: const TextStyle(fontSize: 18, color: Colors.grey),
+                style: TextStyle(
+                  fontSize: 18,
+                  color: palette.foreground.withValues(alpha: 0.7),
+                ),
               ),
               const SizedBox(width: 20),
-              const Icon(LucideIcons.flame, color: Colors.yellow, size: 24),
+              Icon(LucideIcons.flame, color: palette.foreground, size: 24),
               const SizedBox(width: 6),
               StreamBuilder<int>(
                 stream: StreakService.watchStreak(),
@@ -134,8 +180,8 @@ class _TodayPage extends StatelessWidget {
                   final racha = snapshot.data ?? 0;
                   return Text(
                     '$racha',
-                    style: const TextStyle(
-                      color: Colors.yellow,
+                    style: TextStyle(
+                      color: palette.foreground,
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
                     ),
@@ -198,11 +244,13 @@ class _AccessPrompt extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = _BannerColors.of(context);
+
     return Row(
       children: [
         _IconBadge(icon: LucideIcons.headphones),
         const SizedBox(width: 12),
-        const Expanded(
+        Expanded(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -214,10 +262,10 @@ class _AccessPrompt extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
-                  color: Colors.white,
+                  color: palette.foreground,
                 ),
               ),
-              SizedBox(height: 3),
+              const SizedBox(height: 3),
               Text(
                 'Permite el acceso a notificaciones para controlar Spotify, '
                 'YouTube Music y más.',
@@ -226,7 +274,7 @@ class _AccessPrompt extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 11.5,
                   height: 1.2,
-                  color: Colors.white70,
+                  color: palette.foreground.withValues(alpha: 0.7),
                 ),
               ),
             ],
@@ -234,20 +282,20 @@ class _AccessPrompt extends StatelessWidget {
         ),
         const SizedBox(width: 10),
         if (service.checkingAccess)
-          const SizedBox(
+          SizedBox(
             width: 24,
             height: 24,
             child: CircularProgressIndicator(
               strokeWidth: 2,
-              color: Colors.white,
+              color: palette.foreground,
             ),
           )
         else
           FilledButton(
             onPressed: service.requestAccess,
             style: FilledButton.styleFrom(
-              backgroundColor: Colors.white,
-              foregroundColor: kPrimaryColor,
+              backgroundColor: palette.foreground,
+              foregroundColor: palette.accent,
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               minimumSize: const Size(0, 34),
               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -270,6 +318,7 @@ class _NoSession extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = _BannerColors.of(context);
     final subtitle =
         service.error ??
         (service.isRefreshing
@@ -285,14 +334,14 @@ class _NoSession extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
+              Text(
                 'Sin música en reproducción',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
-                  color: Colors.white,
+                  color: palette.foreground,
                 ),
               ),
               const SizedBox(height: 3),
@@ -300,10 +349,10 @@ class _NoSession extends StatelessWidget {
                 subtitle,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 11.5,
                   height: 1.2,
-                  color: Colors.white70,
+                  color: palette.foreground.withValues(alpha: 0.7),
                 ),
               ),
             ],
@@ -314,17 +363,17 @@ class _NoSession extends StatelessWidget {
           onPressed: service.isRefreshing ? null : service.refresh,
           tooltip: 'Actualizar',
           icon: service.isRefreshing
-              ? const SizedBox(
+              ? SizedBox(
                   width: 18,
                   height: 18,
                   child: CircularProgressIndicator(
                     strokeWidth: 2,
-                    color: Colors.white,
+                    color: palette.foreground,
                   ),
                 )
-              : const Icon(
+              : Icon(
                   LucideIcons.refresh_cw,
-                  color: Colors.white,
+                  color: palette.foreground,
                   size: 22,
                 ),
         ),
@@ -341,6 +390,7 @@ class _NowPlaying extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = _BannerColors.of(context);
     final title = info.title?.trim();
     final artist = info.artist?.trim();
     final album = info.album?.trim();
@@ -366,10 +416,10 @@ class _NowPlaying extends StatelessWidget {
                 playingTitle,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
-                  color: Colors.white,
+                  color: palette.foreground,
                 ),
               ),
               const SizedBox(height: 1),
@@ -377,7 +427,10 @@ class _NowPlaying extends StatelessWidget {
                 subtitle.isEmpty ? 'Música de otra app' : subtitle,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 12, color: Colors.white70),
+                style: TextStyle(
+                  fontSize: 12,
+                  color: palette.foreground.withValues(alpha: 0.7),
+                ),
               ),
               const SizedBox(height: 6),
               Row(
@@ -420,14 +473,20 @@ class _Cover extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = _BannerColors.of(context);
+
     return ClipRRect(
       borderRadius: BorderRadius.circular(12),
       child: Container(
         width: 58,
         height: 58,
-        color: Colors.white.withValues(alpha: 0.16),
+        color: palette.foreground.withValues(alpha: 0.16),
         child: image == null
-            ? const Icon(LucideIcons.music, color: Colors.white70, size: 28)
+            ? Icon(
+                LucideIcons.music,
+                color: palette.foreground.withValues(alpha: 0.7),
+                size: 28,
+              )
             : Image.memory(image!, fit: BoxFit.cover, gaplessPlayback: true),
       ),
     );
@@ -441,14 +500,16 @@ class _IconBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = _BannerColors.of(context);
+
     return Container(
       width: 42,
       height: 42,
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.16),
+        color: palette.foreground.withValues(alpha: 0.16),
         shape: BoxShape.circle,
       ),
-      child: Icon(icon, color: Colors.white, size: 22),
+      child: Icon(icon, color: palette.foreground, size: 22),
     );
   }
 }
@@ -470,7 +531,9 @@ class _MediaButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = _BannerColors.of(context);
     final size = filled ? 36.0 : 30.0;
+    final iconColor = filled ? palette.accent : palette.foreground;
 
     return Semantics(
       container: true,
@@ -480,7 +543,7 @@ class _MediaButton extends StatelessWidget {
         width: size,
         height: size,
         child: Material(
-          color: filled ? Colors.white : Colors.transparent,
+          color: filled ? palette.foreground : Colors.transparent,
           shape: const CircleBorder(),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
@@ -492,14 +555,10 @@ class _MediaButton extends StatelessWidget {
                       height: 16,
                       child: CircularProgressIndicator(
                         strokeWidth: 2,
-                        color: filled ? kPrimaryColor : Colors.white,
+                        color: iconColor,
                       ),
                     )
-                  : Icon(
-                      icon,
-                      size: filled ? 21 : 19,
-                      color: filled ? kPrimaryColor : Colors.white,
-                    ),
+                  : Icon(icon, size: filled ? 21 : 19, color: iconColor),
             ),
           ),
         ),
@@ -521,6 +580,8 @@ class _MediaMessage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = _BannerColors.of(context);
+
     return Row(
       children: [
         _IconBadge(icon: icon),
@@ -534,10 +595,10 @@ class _MediaMessage extends StatelessWidget {
                 title,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
-                  color: Colors.white,
+                  color: palette.foreground,
                 ),
               ),
               const SizedBox(height: 3),
@@ -545,10 +606,10 @@ class _MediaMessage extends StatelessWidget {
                 subtitle,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 11.5,
                   height: 1.2,
-                  color: Colors.white70,
+                  color: palette.foreground.withValues(alpha: 0.7),
                 ),
               ),
             ],
@@ -567,6 +628,8 @@ class _PageIndicator extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = _BannerColors.of(context);
+
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
@@ -584,7 +647,7 @@ class _PageIndicator extends StatelessWidget {
                   width: page == index ? 16 : 6,
                   height: 6,
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(
+                    color: palette.foreground.withValues(
                       alpha: page == index ? 0.95 : 0.4,
                     ),
                     borderRadius: BorderRadius.circular(3),

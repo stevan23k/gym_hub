@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
-import 'package:gym_hub/constants.dart';
+import 'package:go_router/go_router.dart';
 import 'package:gym_hub/models/day.dart';
-import 'package:gym_hub/models/exercise.dart';
+import 'package:gym_hub/models/exercise_summary.dart';
 import 'package:gym_hub/services/exercise_service.dart';
 import 'package:gym_hub/services/routines_service.dart';
 import 'package:gym_hub/widgets/custom_button.dart';
 import 'package:gym_hub/widgets/custom_text_field.dart';
+import 'package:gym_hub/widgets/exercise_preview.dart';
 
 class AddExerciseScreen extends StatefulWidget {
   const AddExerciseScreen({super.key, required this.dayName});
@@ -19,12 +20,19 @@ class AddExerciseScreen extends StatefulWidget {
 }
 
 class _AddExerciseScreenState extends State<AddExerciseScreen> {
+  static const int _ejerciciosPorPagina = 40;
+
   final TextEditingController _exerciseController = TextEditingController();
   final TextEditingController _seriesController = TextEditingController();
   final TextEditingController _repsController = TextEditingController();
 
-  Exercise? _selected;
+  ExerciseSummary? _selected;
+  String? _customName;
+  String? _loadError;
+  bool _loading = true;
   bool _guardando = false;
+  bool _cargandoMas = false;
+  int _visibles = _ejerciciosPorPagina;
 
   @override
   void initState() {
@@ -41,34 +49,75 @@ class _AddExerciseScreenState extends State<AddExerciseScreen> {
   }
 
   Future<void> _loadExercises() async {
-    await ExerciseService.load();
+    try {
+      await ExerciseService.load();
+    } catch (e) {
+      _loadError = '$e';
+    }
     if (!mounted) return;
-    setState(() {});
+    setState(() => _loading = false);
   }
 
   String get _query => _exerciseController.text.trim();
 
-  List<Exercise> get _results {
-    if (_query.isEmpty) return const [];
-    if (_selected != null && _selected!.nameEs.trim() == _query) {
-      return const [];
-    }
-    return ExerciseService.search(_query).take(5).toList();
-  }
+  bool get _showingForm => _selected != null || _customName != null;
 
-  String? get _image {
-    final exercise = _selected;
-    if (exercise == null) return null;
-    return exercise.images.startAsset ??
-        exercise.images.peakAsset ??
-        exercise.images.mainAsset;
-  }
+  String get _exerciseName => _selected?.nameEs ?? _customName ?? _query;
 
-  void _select(Exercise exercise) {
+  String? get _image => _selected?.imageAsset;
+
+  void _select(ExerciseSummary exercise) {
     FocusScope.of(context).unfocus();
     setState(() {
       _selected = exercise;
+      _customName = null;
       _exerciseController.text = exercise.nameEs;
+    });
+  }
+
+  void _useCustom(String name) {
+    FocusScope.of(context).unfocus();
+    setState(() {
+      _selected = null;
+      _customName = name;
+      _exerciseController.text = name;
+    });
+  }
+
+  void _changeExercise() {
+    setState(() {
+      _selected = null;
+      _customName = null;
+      _visibles = _ejerciciosPorPagina;
+      _exerciseController.clear();
+    });
+  }
+
+  Future<void> _openPreview(ExerciseSummary exercise) async {
+    final use = await showExercisePreviewSummary(context, exercise);
+    if (use == true && mounted) _select(exercise);
+  }
+
+  void _reiniciarBusqueda() {
+    _exerciseController.clear();
+    setState(() {
+      _selected = null;
+      _customName = null;
+      _visibles = _ejerciciosPorPagina;
+      _cargandoMas = false;
+    });
+  }
+
+  /// Pide la siguiente página cuando el usuario llega al final de la lista.
+  void _cargarMasSiHaceFalta(int total) {
+    if (_cargandoMas || _visibles >= total) return;
+    _cargandoMas = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      setState(() {
+        _visibles = (_visibles + _ejerciciosPorPagina).clamp(0, total);
+        _cargandoMas = false;
+      });
     });
   }
 
@@ -78,16 +127,13 @@ class _AddExerciseScreenState extends State<AddExerciseScreen> {
   }
 
   Future<void> _add() async {
-    final name = _query;
+    final name = _exerciseName.trim();
     final series = _positiveInt(_seriesController);
     final reps = _positiveInt(_repsController);
     if (name.isEmpty || series == null || reps == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: const Text(
-            'Completa el ejercicio, las series y las repeticiones',
-          ),
-          backgroundColor: kPrimaryColor,
+        const SnackBar(
+          content: Text('Completa el ejercicio, las series y las repeticiones'),
         ),
       );
       return;
@@ -99,14 +145,11 @@ class _AddExerciseScreenState extends State<AddExerciseScreen> {
         widget.dayName,
         RoutineExercise(name: name, series: series, reps: reps, image: _image),
       );
-      if (mounted) Navigator.pop(context);
+      if (mounted) context.pop();
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('No se pudo guardar la rutina: $e'),
-          backgroundColor: kPrimaryColor,
-        ),
+        SnackBar(content: Text('No se pudo guardar la rutina: $e')),
       );
     } finally {
       if (mounted) {
@@ -115,60 +158,371 @@ class _AddExerciseScreenState extends State<AddExerciseScreen> {
     }
   }
 
-  InputDecoration _inputDecoration(String label) {
-    return InputDecoration(
-      labelText: label,
-      filled: true,
-      fillColor: Colors.white,
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(30),
-        borderSide: const BorderSide(color: kSecondary),
-      ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(30),
-        borderSide: const BorderSide(color: kSecondary),
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(30),
-        borderSide: const BorderSide(color: kPrimaryColor, width: 2),
+  Widget _buildDayTitle() {
+    final scheme = Theme.of(context).colorScheme;
+
+    return Padding(
+      padding: const EdgeInsets.only(top: 18, bottom: 16),
+      child: Text(
+        widget.dayName,
+        textAlign: TextAlign.center,
+        style: TextStyle(
+          fontSize: 30,
+          fontWeight: FontWeight.bold,
+          color: scheme.primary,
+        ),
       ),
     );
   }
 
-  Widget _buildResults(List<Exercise> results) {
-    return Container(
-      margin: const EdgeInsets.only(top: 8),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(25),
-        border: Border.all(color: kSecondary, width: 2),
-      ),
-      child: Column(
-        children: [
-          for (final exercise in results)
-            InkWell(
-              onTap: () => _select(exercise),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 20,
-                  vertical: 12,
-                ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        exercise.nameEs,
-                        style: const TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
-                          color: kPrimaryColor,
-                        ),
-                      ),
-                    ),
-                  ],
+  Widget _buildBrowser() {
+    final scheme = Theme.of(context).colorScheme;
+    final query = _query;
+    final results = ExerciseService.search(query);
+    final showCustom =
+        query.isNotEmpty && ExerciseService.findByName(query) == null;
+    final visibles = results.take(_visibles).toList();
+    final hayMas = visibles.length < results.length;
+    final itemCount = visibles.length + (showCustom ? 1 : 0) + (hayMas ? 1 : 0);
+
+    return Column(
+      children: [
+        _buildDayTitle(),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 25),
+          child: CustomTextField(
+            controller: _exerciseController,
+            onChanged: (_) => setState(() {
+              _selected = null;
+              _customName = null;
+              _visibles = _ejerciciosPorPagina;
+              _cargandoMas = false;
+            }),
+            label: 'Buscar ejercicio',
+            suffixIcon: query.isEmpty
+                ? Icon(LucideIcons.search, color: scheme.secondary)
+                : IconButton(
+                    tooltip: 'Limpiar búsqueda',
+                    onPressed: _reiniciarBusqueda,
+                    icon: Icon(LucideIcons.x, color: scheme.primary),
+                  ),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(25, 16, 25, 0),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  query.isEmpty ? 'Todos los ejercicios' : 'Resultados',
+                  style: TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.bold,
+                    color: scheme.primary,
+                  ),
                 ),
               ),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
+                decoration: BoxDecoration(
+                  color: scheme.primary.withValues(alpha: 0.08),
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Text(
+                  '${results.length}',
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                    color: scheme.primary,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(25, 4, 25, 8),
+          child: Text(
+            'Tocá un ejercicio para elegirlo o el ojo para ver su detalle',
+            style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant),
+          ),
+        ),
+        Expanded(
+          child: results.isEmpty && !showCustom
+              ? _buildEmpty()
+              : ListView.builder(
+                  keyboardDismissBehavior:
+                      ScrollViewKeyboardDismissBehavior.onDrag,
+                  padding: const EdgeInsets.fromLTRB(25, 4, 25, 24),
+                  itemCount: itemCount,
+                  itemBuilder: (context, index) {
+                    if (showCustom && index == 0) {
+                      return _buildCustomTile(query);
+                    }
+                    final resultIndex = index - (showCustom ? 1 : 0);
+                    if (resultIndex >= visibles.length) {
+                      _cargarMasSiHaceFalta(results.length);
+                      return Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 18),
+                        child: Center(
+                          child: SizedBox(
+                            width: 22,
+                            height: 22,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2.4,
+                              color: scheme.primary,
+                            ),
+                          ),
+                        ),
+                      );
+                    }
+                    final exercise = visibles[resultIndex];
+                    return ExerciseListTile(
+                      exercise: exercise,
+                      onTap: () => _select(exercise),
+                      onPreview: () => _openPreview(exercise),
+                    );
+                  },
+                ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildCustomTile(String name) {
+    final scheme = Theme.of(context).colorScheme;
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Material(
+        color: scheme.surface,
+        borderRadius: BorderRadius.circular(20),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(20),
+          onTap: () => _useCustom(name),
+          child: Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(
+                color: scheme.secondary.withValues(alpha: 0.4),
+              ),
             ),
+            child: Row(
+              children: [
+                Container(
+                  width: 52,
+                  height: 52,
+                  decoration: BoxDecoration(
+                    color: scheme.primary.withValues(alpha: 0.08),
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: Icon(LucideIcons.plus, color: scheme.primary),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Usar «$name»',
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                          color: scheme.primary,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        'Ejercicio personalizado',
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: scheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Icon(LucideIcons.chevron_right, color: scheme.secondary),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildEmpty() {
+    final scheme = Theme.of(context).colorScheme;
+
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(LucideIcons.search, size: 54, color: scheme.secondary),
+            const SizedBox(height: 16),
+            Text(
+              'No encontramos ejercicios',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+                color: scheme.primary,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Probá con otro nombre, músculo o equipo.',
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 14, color: scheme.onSurfaceVariant),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildForm() {
+    final scheme = Theme.of(context).colorScheme;
+    final exercise = _selected;
+
+    return SingleChildScrollView(
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+      padding: const EdgeInsets.symmetric(horizontal: 25),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _buildDayTitle(),
+          Container(
+            clipBehavior: Clip.antiAlias,
+            decoration: BoxDecoration(
+              color: scheme.surface,
+              borderRadius: BorderRadius.circular(25),
+              border: Border.all(color: scheme.outlineVariant, width: 2),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                SizedBox(
+                  height: 190,
+                  child: _image == null
+                      ? Center(
+                          child: Icon(
+                            LucideIcons.dumbbell,
+                            size: 60,
+                            color: scheme.secondary,
+                          ),
+                        )
+                      : Image.asset(
+                          _image!,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, _, _) => Center(
+                            child: Icon(
+                              LucideIcons.dumbbell,
+                              size: 60,
+                              color: scheme.secondary,
+                            ),
+                          ),
+                        ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        _exerciseName,
+                        style: TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.bold,
+                          color: scheme.primary,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        exercise == null
+                            ? 'Ejercicio personalizado'
+                            : '${exercise.bodyPart} · '
+                                  '${exercise.equipment ?? 'Peso corporal'}',
+                        style: TextStyle(
+                          fontSize: 13,
+                          color: scheme.onSurfaceVariant,
+                        ),
+                      ),
+                      if (exercise != null) ...[
+                        const SizedBox(height: 4),
+                        Text(
+                          exercise.difficulty,
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                            color: scheme.secondary,
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Row(
+            children: [
+              TextButton.icon(
+                onPressed: _changeExercise,
+                style: TextButton.styleFrom(foregroundColor: scheme.primary),
+                icon: const Icon(LucideIcons.arrow_left, size: 18),
+                label: const Text('Cambiar'),
+              ),
+              const Spacer(),
+              if (exercise != null)
+                TextButton.icon(
+                  onPressed: () => showExercisePreviewSummary(
+                    context,
+                    exercise,
+                    allowSelect: false,
+                  ),
+                  style: TextButton.styleFrom(foregroundColor: scheme.primary),
+                  icon: const Icon(LucideIcons.eye, size: 18),
+                  label: const Text('Ver detalles'),
+                ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Expanded(
+                child: CustomTextField(
+                  controller: _repsController,
+                  keyboardType: TextInputType.number,
+                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                  label: 'Repeticiones',
+                ),
+              ),
+              const SizedBox(width: 15),
+              Expanded(
+                child: CustomTextField(
+                  controller: _seriesController,
+                  keyboardType: TextInputType.number,
+                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                  label: 'Series',
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 25),
+          CustomButton(
+            text: _guardando ? 'Guardando...' : 'Agregar',
+            onPressed: _guardando ? () {} : () => _add(),
+          ),
+          const SizedBox(height: 30),
         ],
       ),
     );
@@ -176,89 +530,42 @@ class _AddExerciseScreenState extends State<AddExerciseScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final results = _results;
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
 
     return Scaffold(
-      backgroundColor: backgroundColor,
+      backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
-        title: const Text(
+        title: Text(
           'Agregar ejercicio',
-          style: TextStyle(fontWeight: FontWeight.bold, color: textColor),
+          style: TextStyle(
+            fontWeight: FontWeight.bold,
+            color: scheme.onPrimary,
+          ),
         ),
         elevation: 0,
-        backgroundColor: Theme.of(context).colorScheme.primary,
+        backgroundColor: scheme.primary,
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(horizontal: 25),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: const EdgeInsets.only(top: 20, bottom: 20),
-              child: Text(
-                widget.dayName,
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontSize: 36,
-                  fontWeight: FontWeight.bold,
-                  color: kPrimaryColor,
-                ),
-              ),
-            ),
-            CustomTextField(
-              controller: _exerciseController,
-              onChanged: (_) => setState(() => _selected = null),
-              label: 'Ejercicio',
-            ),
-            if (results.isNotEmpty) _buildResults(results),
-            const SizedBox(height: 15),
-            Row(
-              children: [
-                Expanded(
-                  child: CustomTextField(
-                    controller: _repsController,
-                    keyboardType: TextInputType.number,
-                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                    label: 'Repeticiones',
-                  ),
-                ),
-                const SizedBox(width: 15),
-                Expanded(
-                  child: CustomTextField(
-                    controller: _seriesController,
-                    keyboardType: TextInputType.number,
-                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                    label: 'Series',
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 20),
-            Container(
-              height: 180,
-              clipBehavior: Clip.antiAlias,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(25),
-                border: Border.all(color: kSecondary, width: 2),
-                color: Colors.white,
-              ),
-              child: _image == null
-                  ? const Center(
-                      child: Icon(
-                        LucideIcons.dumbbell,
-                        size: 60,
-                        color: kSecondary,
-                      ),
-                    )
-                  : Image.asset(_image!, fit: BoxFit.cover),
-            ),
-            const SizedBox(height: 25),
-            CustomButton(
-              text: _guardando ? 'Guardando...' : 'Agregar',
-              onPressed: _guardando ? () {} : () => _add(),
-            ),
-            const SizedBox(height: 30),
-          ],
+      body: _loading
+          ? Center(child: CircularProgressIndicator(color: scheme.primary))
+          : _loadError != null
+          ? _buildLoadError()
+          : _showingForm
+          ? _buildForm()
+          : _buildBrowser(),
+    );
+  }
+
+  Widget _buildLoadError() {
+    final scheme = Theme.of(context).colorScheme;
+
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Text(
+          'No se pudieron cargar los ejercicios: $_loadError',
+          textAlign: TextAlign.center,
+          style: TextStyle(color: scheme.error),
         ),
       ),
     );

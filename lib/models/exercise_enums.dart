@@ -167,6 +167,101 @@ enum Muscle {
       : 'assets/images/muscles/${value.replaceAll('_', '-')}.webp';
 }
 
+extension ExerciseCategoryLabel on ExerciseCategory {
+  String get label => switch (this) {
+    ExerciseCategory.strength => 'Fuerza',
+    ExerciseCategory.cardio => 'Cardio',
+    ExerciseCategory.olympic => 'Olímpico',
+    ExerciseCategory.plyometrics => 'Pliometría',
+    ExerciseCategory.stretching => 'Estiramiento',
+  };
+}
+
+extension ForceTypeLabel on ForceType {
+  String get label => switch (this) {
+    ForceType.push => 'Empuje',
+    ForceType.pull => 'Tracción',
+    ForceType.dynamic => 'Dinámico',
+    ForceType.static => 'Estático',
+  };
+}
+
+extension MechanicLabel on Mechanic {
+  String get label => switch (this) {
+    Mechanic.compound => 'Compuesto',
+    Mechanic.isolation => 'Aislamiento',
+  };
+}
+
+extension DifficultyLabel on Difficulty {
+  String get label => switch (this) {
+    Difficulty.beginner => 'Principiante',
+    Difficulty.intermediate => 'Intermedio',
+    Difficulty.advanced => 'Avanzado',
+  };
+}
+
+extension BodyPartLabel on BodyPart {
+  String get label => switch (this) {
+    BodyPart.back => 'Espalda',
+    BodyPart.chest => 'Pecho',
+    BodyPart.core => 'Core',
+    BodyPart.fullBody => 'Cuerpo completo',
+    BodyPart.lowerArms => 'Antebrazos',
+    BodyPart.lowerLegs => 'Piernas inferiores',
+    BodyPart.shoulders => 'Hombros',
+    BodyPart.upperArms => 'Brazos',
+    BodyPart.upperLegs => 'Muslos',
+  };
+}
+
+extension ExerciseGoalLabel on ExerciseGoal {
+  String get label => switch (this) {
+    ExerciseGoal.core => 'Core',
+    ExerciseGoal.endurance => 'Resistencia',
+    ExerciseGoal.hypertrophy => 'Hipertrofia',
+    ExerciseGoal.mobility => 'Movilidad',
+    ExerciseGoal.power => 'Potencia',
+    ExerciseGoal.rehabilitation => 'Rehabilitación',
+    ExerciseGoal.strength => 'Fuerza',
+  };
+}
+
+extension MuscleLabel on Muscle {
+  String get label => switch (this) {
+    Muscle.abductors => 'Abductores',
+    Muscle.adductors => 'Aductores',
+    Muscle.anteriorDeltoid => 'Deltoides anterior',
+    Muscle.bicepsBrachii => 'Bíceps',
+    Muscle.brachialis => 'Braquial',
+    Muscle.brachioradialis => 'Braquiorradial',
+    Muscle.erectorSpinae => 'Erector de la columna',
+    Muscle.forearmExtensors => 'Extensores del antebrazo',
+    Muscle.forearmFlexors => 'Flexores del antebrazo',
+    Muscle.forearms => 'Antebrazos',
+    Muscle.gastrocnemius => 'Gastrocnemio',
+    Muscle.gluteusMaximus => 'Glúteo mayor',
+    Muscle.gluteusMedius => 'Glúteo medio',
+    Muscle.hamstrings => 'Isquiotibiales',
+    Muscle.hipFlexors => 'Flexores de cadera',
+    Muscle.lateralDeltoid => 'Deltoides lateral',
+    Muscle.latissimusDorsi => 'Dorsal ancho',
+    Muscle.obliques => 'Oblicuos',
+    Muscle.pectoralisMajor => 'Pectoral mayor',
+    Muscle.posteriorDeltoid => 'Deltoides posterior',
+    Muscle.quadratusLumborum => 'Cuadrado lumbar',
+    Muscle.quadriceps => 'Cuádriceps',
+    Muscle.rectusAbdominis => 'Recto abdominal',
+    Muscle.rhomboids => 'Romboides',
+    Muscle.serratusAnterior => 'Serrato anterior',
+    Muscle.soleus => 'Sóleo',
+    Muscle.supraspinatus => 'Supraespinoso',
+    Muscle.transverseAbdominis => 'Transverso abdominal',
+    Muscle.trapezius => 'Trapecio',
+    Muscle.tricepsBrachii => 'Tríceps',
+  };
+}
+
 enum Equipment {
   abCrunchMachine('ab_crunch_machine'),
   abWheel('ab_wheel'),
@@ -235,4 +330,65 @@ enum Equipment {
 
   String get imageAsset =>
       'assets/images/equipment/${value.replaceAll('_', '-')}.webp';
+}
+
+extension EquipmentLabel on Equipment {
+  String get label => switch (this) {
+    Equipment.abCrunchMachine => 'Máquina de abdominales',
+    Equipment.abWheel => 'Rueda abdominal',
+    Equipment.airBike => 'Bicicleta de aire',
+    Equipment.assistedPullupMachine => 'Máquina de dominadas asistidas',
+    Equipment.backExtensionMachine => 'Máquina de extensión de espalda',
+    Equipment.barbell => 'Barra',
+    Equipment.battleRope => 'Cuerda de batalla',
+    Equipment.bicepCurlMachine => 'Máquina de curl de bíceps',
+    Equipment.cable => 'Polea',
+    Equipment.chestFlyMachine => 'Máquina de aperturas',
+    Equipment.chestPressMachine => 'Máquina de press de pecho',
+    Equipment.climbingRope => 'Cuerda de escalada',
+    Equipment.dipMachine => 'Máquina de fondos',
+    Equipment.dipStation => 'Estación de fondos',
+    Equipment.donkeyCalfRaiseMachine => 'Máquina de gemelos burro',
+    Equipment.dumbbell => 'Mancuerna',
+    Equipment.elliptical => 'Elíptica',
+    Equipment.ezBar => 'Barra EZ',
+    Equipment.flatBench => 'Banco plano',
+    Equipment.gluteHamDeveloper => 'GHD',
+    Equipment.hackSquat => 'Hack squat',
+    Equipment.hipAbductionMachine => 'Máquina de abducción de cadera',
+    Equipment.hipAdductionMachine => 'Máquina de aducción de cadera',
+    Equipment.hipThrustMachine => 'Máquina de hip thrust',
+    Equipment.jumpRope => 'Cuerda para saltar',
+    Equipment.kettlebell => 'Pesa rusa',
+    Equipment.latPulldownMachine => 'Máquina de jalón al pecho',
+    Equipment.legCurl => 'Curl femoral',
+    Equipment.legExtension => 'Extensión de cuádriceps',
+    Equipment.legPress => 'Prensa de piernas',
+    Equipment.loopBand => 'Banda elástica',
+    Equipment.pecDeck => 'Pec deck',
+    Equipment.plateLoadedLateralRaiseMachine =>
+      'Elevaciones laterales en máquina',
+    Equipment.plates => 'Discos',
+    Equipment.plyoBox => 'Cajón pliométrico',
+    Equipment.preacherCurlMachine => 'Máquina de curl predicador',
+    Equipment.pullUpBar => 'Barra de dominadas',
+    Equipment.resistanceBand => 'Banda de resistencia',
+    Equipment.rings => 'Anillas',
+    Equipment.rower => 'Remo',
+    Equipment.seatedCalfRaiseMachine => 'Máquina de gemelos sentado',
+    Equipment.shoulderPressMachine => 'Máquina de press de hombros',
+    Equipment.shrugMachine => 'Máquina de encogimientos',
+    Equipment.slamBall => 'Balón medicinal',
+    Equipment.sled => 'Trineo',
+    Equipment.smithMachine => 'Máquina Smith',
+    Equipment.stabilityBall => 'Balón de estabilidad',
+    Equipment.stairClimber => 'Escaladora',
+    Equipment.standingCalfRaiseMachine => 'Máquina de gemelos de pie',
+    Equipment.stationaryBike => 'Bicicleta estática',
+    Equipment.suspensionTrainer => 'Entrenador de suspensión',
+    Equipment.trapBar => 'Barra hexagonal',
+    Equipment.treadmill => 'Cinta de correr',
+    Equipment.tricepExtensionMachine => 'Máquina de extensión de tríceps',
+    Equipment.wristRoller => 'Rodillo de muñeca',
+  };
 }

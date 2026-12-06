@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:gym_hub/constants.dart';
 import 'package:gym_hub/models/day_progress.dart';
 import 'package:gym_hub/services/calendar_service.dart';
 import 'package:gym_hub/services/firebase_paths.dart';
@@ -57,13 +56,14 @@ class _CalendarScreenState extends State<CalendarScreen> {
   }
 
   void _mostrarDetalle(DayProgress progreso, DateTime fecha) {
+    final scheme = Theme.of(context).colorScheme;
     final titulo = _capitalizar(
       DateFormat("EEEE d 'de' MMMM", 'es').format(fecha),
     );
 
     showModalBottomSheet<void>(
       context: context,
-      backgroundColor: backgroundColor,
+      backgroundColor: scheme.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(25)),
       ),
@@ -77,7 +77,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
               width: 40,
               height: 4,
               decoration: BoxDecoration(
-                color: kSecondary,
+                color: scheme.secondary,
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
@@ -85,10 +85,10 @@ class _CalendarScreenState extends State<CalendarScreen> {
             Text(
               titulo,
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.bold,
-                color: kPrimaryColor,
+                color: scheme.primary,
               ),
             ),
             const SizedBox(height: 20),
@@ -100,18 +100,18 @@ class _CalendarScreenState extends State<CalendarScreen> {
                     child: LinearProgressIndicator(
                       value: progreso.percentage,
                       minHeight: 10,
-                      backgroundColor: kSecondary,
-                      color: kPrimaryColor,
+                      backgroundColor: scheme.surfaceContainerHighest,
+                      color: scheme.primary,
                     ),
                   ),
                 ),
                 const SizedBox(width: 14),
                 Text(
                   '${progreso.percent}%',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 22,
                     fontWeight: FontWeight.bold,
-                    color: kPrimaryColor,
+                    color: scheme.primary,
                   ),
                 ),
               ],
@@ -122,15 +122,15 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   ? 'No hay rutina cargada para este día.'
                   : '${progreso.completed} de ${progreso.total} ejercicios completados',
               textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 15, color: Color(0xFF555555)),
+              style: TextStyle(fontSize: 15, color: scheme.onSurfaceVariant),
             ),
             if (!progreso.isTrained)
-              const Padding(
-                padding: EdgeInsets.only(top: 8),
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
                 child: Text(
                   'Sin actividad registrada.',
                   textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 13, color: Color(0xFF999999)),
+                  style: TextStyle(fontSize: 13, color: scheme.outline),
                 ),
               ),
           ],
@@ -141,6 +141,8 @@ class _CalendarScreenState extends State<CalendarScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+
     return Column(
       children: [
         Padding(
@@ -150,15 +152,15 @@ class _CalendarScreenState extends State<CalendarScreen> {
             children: [
               IconButton(
                 icon: const Icon(Icons.chevron_left),
-                color: kPrimaryColor,
+                color: scheme.primary,
                 onPressed: () => _cambiarMes(-1),
               ),
               Text(
                 _tituloMes,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 19,
                   fontWeight: FontWeight.bold,
-                  color: kPrimaryColor,
+                  color: scheme.primary,
                 ),
               ),
               Row(
@@ -166,7 +168,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   TextButton(onPressed: _irHoy, child: const Text('Hoy')),
                   IconButton(
                     icon: const Icon(Icons.chevron_right),
-                    color: kPrimaryColor,
+                    color: scheme.primary,
                     onPressed: () => _cambiarMes(1),
                   ),
                 ],
@@ -179,8 +181,8 @@ class _CalendarScreenState extends State<CalendarScreen> {
             stream: _stream,
             builder: (context, snapshot) {
               if (snapshot.connectionState == ConnectionState.waiting) {
-                return const Center(
-                  child: CircularProgressIndicator(color: kPrimaryColor),
+                return Center(
+                  child: CircularProgressIndicator(color: scheme.primary),
                 );
               }
               if (snapshot.hasError) {
@@ -190,7 +192,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                     child: Text(
                       'Error al cargar el calendario: ${snapshot.error}',
                       textAlign: TextAlign.center,
-                      style: const TextStyle(color: kPrimaryColor),
+                      style: TextStyle(color: scheme.error),
                     ),
                   ),
                 );
@@ -227,8 +229,8 @@ class _CalendarScreenState extends State<CalendarScreen> {
                             vertical: 16,
                           ),
                           decoration: BoxDecoration(
-                            gradient: const LinearGradient(
-                              colors: [kPrimaryColor, Color(0xFFB7122C)],
+                            gradient: LinearGradient(
+                              colors: [scheme.primary, scheme.secondary],
                             ),
                             borderRadius: BorderRadius.circular(22),
                           ),
@@ -243,7 +245,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                               Container(
                                 width: 1,
                                 height: 40,
-                                color: Colors.white54,
+                                color: scheme.onPrimary.withValues(alpha: 0.5),
                               ),
                               Expanded(
                                 child: _Stat(
@@ -258,11 +260,11 @@ class _CalendarScreenState extends State<CalendarScreen> {
                         Container(
                           padding: const EdgeInsets.fromLTRB(8, 12, 8, 10),
                           decoration: BoxDecoration(
-                            color: Colors.white,
+                            color: scheme.surface,
                             borderRadius: BorderRadius.circular(22),
                             boxShadow: [
                               BoxShadow(
-                                color: Colors.black.withValues(alpha: 0.05),
+                                color: scheme.shadow.withValues(alpha: 0.12),
                                 blurRadius: 10,
                                 offset: const Offset(0, 3),
                               ),
@@ -285,10 +287,10 @@ class _CalendarScreenState extends State<CalendarScreen> {
                                       child: Center(
                                         child: Text(
                                           letra,
-                                          style: const TextStyle(
+                                          style: TextStyle(
                                             fontSize: 12,
                                             fontWeight: FontWeight.bold,
-                                            color: kPrimaryColor,
+                                            color: scheme.primary,
                                           ),
                                         ),
                                       ),
@@ -322,22 +324,22 @@ class _CalendarScreenState extends State<CalendarScreen> {
                                       delMes && _mismoDia(fecha, _hoy);
 
                                   final fondo = entrenado
-                                      ? kPrimaryColor
+                                      ? scheme.primary
                                       : (delMes
-                                            ? const Color(0xFFFAFAFA)
-                                            : Colors.white);
+                                            ? scheme.surfaceContainerHighest
+                                            : scheme.surface);
                                   final borde = esHoy
-                                      ? kPrimaryColor
+                                      ? scheme.primary
                                       : (entrenado
-                                            ? kPrimaryColor
+                                            ? scheme.primary
                                             : (delMes
-                                                  ? const Color(0xFFEDEDED)
+                                                  ? scheme.outlineVariant
                                                   : Colors.transparent));
                                   final colorNumero = entrenado
-                                      ? Colors.white
+                                      ? scheme.onPrimary
                                       : (delMes
-                                            ? const Color(0xFF444444)
-                                            : const Color(0xFFC4C4C4));
+                                            ? scheme.onSurface
+                                            : scheme.outline);
 
                                   return InkWell(
                                     onTap: delMes
@@ -381,9 +383,9 @@ class _CalendarScreenState extends State<CalendarScreen> {
                                               const SizedBox(height: 1),
                                               Text(
                                                 '${progreso!.percent}%',
-                                                style: const TextStyle(
+                                                style: TextStyle(
                                                   fontSize: 9,
-                                                  color: Colors.white,
+                                                  color: scheme.onPrimary,
                                                 ),
                                               ),
                                               const SizedBox(height: 2),
@@ -397,9 +399,12 @@ class _CalendarScreenState extends State<CalendarScreen> {
                                                       LinearProgressIndicator(
                                                         value:
                                                             progreso.percentage,
-                                                        backgroundColor:
-                                                            Colors.white54,
-                                                        color: Colors.white,
+                                                        backgroundColor: scheme
+                                                            .onPrimary
+                                                            .withValues(
+                                                              alpha: 0.5,
+                                                            ),
+                                                        color: scheme.onPrimary,
                                                       ),
                                                 ),
                                               ),
@@ -415,30 +420,30 @@ class _CalendarScreenState extends State<CalendarScreen> {
                           ),
                         ),
                         const SizedBox(height: 14),
-                        const Row(
+                        Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Icon(Icons.circle, size: 10, color: kPrimaryColor),
-                            SizedBox(width: 6),
+                            Icon(Icons.circle, size: 10, color: scheme.primary),
+                            const SizedBox(width: 6),
                             Text(
                               'Entrenamiento',
                               style: TextStyle(
                                 fontSize: 12,
-                                color: Color(0xFF666666),
+                                color: scheme.onSurfaceVariant,
                               ),
                             ),
-                            SizedBox(width: 16),
+                            const SizedBox(width: 16),
                             Icon(
                               Icons.circle_outlined,
                               size: 10,
-                              color: Color(0xFFBBBBBB),
+                              color: scheme.outline,
                             ),
-                            SizedBox(width: 6),
+                            const SizedBox(width: 6),
                             Text(
                               'Sin actividad',
                               style: TextStyle(
                                 fontSize: 12,
-                                color: Color(0xFF666666),
+                                color: scheme.onSurfaceVariant,
                               ),
                             ),
                           ],
@@ -464,20 +469,22 @@ class _Stat extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+
     return Column(
       children: [
         Text(
           valor,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 26,
             fontWeight: FontWeight.bold,
-            color: Colors.white,
+            color: scheme.onPrimary,
           ),
         ),
         Text(
           etiqueta,
           textAlign: TextAlign.center,
-          style: const TextStyle(fontSize: 11, color: Colors.white),
+          style: TextStyle(fontSize: 11, color: scheme.onPrimary),
         ),
       ],
     );

@@ -1,22 +1,27 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
+import 'package:go_router/go_router.dart';
 import 'package:gym_hub/constants.dart';
 import 'package:gym_hub/models/day.dart';
+import 'package:gym_hub/ruta/rutas.dart';
 import 'package:gym_hub/services/firebase_paths.dart';
 import 'package:gym_hub/services/history_service.dart';
 import 'package:gym_hub/services/routines_service.dart';
 import 'package:intl/intl.dart';
 
 import '../widgets/day_banner.dart';
-import 'add_exercise.dart';
-import 'edit_exercise.dart';
 
 enum _AccionEjercicio { editar, eliminar }
 
 class InfoDayScreen extends StatefulWidget {
-  const InfoDayScreen({super.key, required this.dayName});
+  const InfoDayScreen({
+    super.key,
+    required this.dayName,
+    this.initialIsRestDay = false,
+  });
 
   final String dayName;
+  final bool initialIsRestDay;
 
   @override
   State<InfoDayScreen> createState() => _InfoDayScreenState();
@@ -47,10 +52,23 @@ class _InfoDayScreenState extends State<InfoDayScreen> {
     );
   }
 
+  Future<void> _setRestDay(bool isRestDay) async {
+    try {
+      await RoutinesService.setRestDay(widget.dayName, isRestDay);
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('No se pudo actualizar el descanso: $e')),
+      );
+    }
+  }
+
   Future<void> _mostrarOpciones(RoutineExercise exercise, int index) async {
+    final scheme = Theme.of(context).colorScheme;
+
     final accion = await showModalBottomSheet<_AccionEjercicio>(
       context: context,
-      backgroundColor: backgroundColor,
+      backgroundColor: scheme.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(25)),
       ),
@@ -63,7 +81,7 @@ class _InfoDayScreenState extends State<InfoDayScreen> {
               width: 40,
               height: 4,
               decoration: BoxDecoration(
-                color: kSecondary,
+                color: scheme.secondary,
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
@@ -71,26 +89,26 @@ class _InfoDayScreenState extends State<InfoDayScreen> {
             Text(
               exercise.name,
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.bold,
-                color: kPrimaryColor,
+                color: scheme.primary,
               ),
             ),
             const SizedBox(height: 4),
             Text(
               'Rutina del ${widget.dayName}',
               textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 14, color: Color(0xFF555555)),
+              style: TextStyle(fontSize: 14, color: scheme.onSurfaceVariant),
             ),
             const SizedBox(height: 16),
             ListTile(
-              leading: const Icon(Icons.edit, color: kPrimaryColor),
+              leading: Icon(Icons.edit, color: scheme.primary),
               title: const Text('Editar'),
               onTap: () => Navigator.pop(sheetContext, _AccionEjercicio.editar),
             ),
             ListTile(
-              leading: const Icon(Icons.delete_outline, color: kPrimaryColor),
+              leading: Icon(Icons.delete_outline, color: scheme.primary),
               title: const Text('Eliminar'),
               onTap: () =>
                   Navigator.pop(sheetContext, _AccionEjercicio.eliminar),
@@ -109,135 +127,567 @@ class _InfoDayScreenState extends State<InfoDayScreen> {
 
     switch (accion) {
       case _AccionEjercicio.editar:
-        final guardado = await Navigator.push<bool>(
-          context,
-          MaterialPageRoute(
-            builder: (_) => EditExerciseScreen(
-              dayName: widget.dayName,
-              index: index,
-              exercise: exercise,
-            ),
-          ),
+        final guardado = await context.push<bool>(
+          Rutas.editarEjercicio(widget.dayName, index),
+          extra: exercise,
         );
         if (guardado == true && mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Ejercicio actualizado'),
-              backgroundColor: kPrimaryColor,
-            ),
+            const SnackBar(content: Text('Ejercicio actualizado')),
           );
         }
       case _AccionEjercicio.eliminar:
         try {
           await RoutinesService.removeExercise(widget.dayName, index);
           if (!mounted) return;
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Ejercicio eliminado'),
-              backgroundColor: kPrimaryColor,
-            ),
-          );
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(const SnackBar(content: Text('Ejercicio eliminado')));
         } catch (e) {
           if (!mounted) return;
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text('No se pudo eliminar: $e'),
-              backgroundColor: kPrimaryColor,
-            ),
-          );
+          ScaffoldMessenger.of(context)
+              .showSnackBar(SnackBar(content: Text('No se pudo eliminar: $e')));
         }
+    }
+  }
+
+  Future<void> _copiarRutina(List<RoutineExercise> exercises) async {
+    final scheme = Theme.of(context).colorScheme;
+
+    final seleccionados = await showModalBottomSheet<Set<String>>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      backgroundColor: scheme.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(25)),
+      ),
+      builder: (_) => _CopyRoutineSheet(
+        sourceDay: widget.dayName,
+        exerciseCount: exercises.length,
+      ),
+    );
+
+    if (seleccionados == null || seleccionados.isEmpty || !mounted) return;
+
+    final conRutina = <String>[];
+    for (final day in seleccionados) {
+      final routine = await RoutinesService.getDay(day);
+      if (routine.exercises.isNotEmpty || routine.isRestDay) {
+        conRutina.add(day);
+      }
+    }
+    if (!mounted) return;
+
+    if (conRutina.isNotEmpty) {
+      final confirmar = await showDialog<bool>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          backgroundColor: scheme.surface,
+          title: const Text('¿Reemplazar rutina?'),
+          content: Text(
+            '${conRutina.join(', ')} ya '
+            '${conRutina.length == 1 ? 'tiene una rutina o es día de descanso' : 'tienen rutina o son días de descanso'}. '
+            'Se reemplazará${conRutina.length == 1 ? '' : 'n'} con la rutina de ${widget.dayName}.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: const Text('Cancelar'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(dialogContext, true),
+              child: const Text('Reemplazar'),
+            ),
+          ],
+        ),
+      );
+      if (confirmar != true) return;
+    }
+
+    try {
+      await RoutinesService.copyRoutineToDays(
+        sourceDay: widget.dayName,
+        targetDays: seleccionados,
+      );
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'Rutina copiada a ${seleccionados.length} '
+            '${seleccionados.length == 1 ? 'día' : 'días'}',
+          ),
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('No se pudo copiar la rutina: $e')),
+      );
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: backgroundColor,
-      appBar: AppBar(
-        elevation: 0,
-        backgroundColor: Theme.of(context).colorScheme.primary,
-      ),
-      floatingActionButton: FloatingActionButton(
-        backgroundColor: kPrimaryColor,
-        foregroundColor: textColor,
-        shape: const CircleBorder(),
-        onPressed: () async {
-          await Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (_) => AddExerciseScreen(dayName: widget.dayName),
-            ),
-          );
-        },
-        child: const Icon(LucideIcons.plus, size: 32),
-      ),
-      body: Column(
-        children: [
-          DayBanner(title: widget.dayName),
-          Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: Text(
-              _fechaLegible,
-              style: const TextStyle(fontSize: 14, color: Color(0xFF666666)),
-            ),
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+
+    return StreamBuilder<DayRoutine>(
+      stream: _routineStream,
+      builder: (context, routineSnapshot) {
+        final isRestDay =
+            routineSnapshot.data?.isRestDay ?? widget.initialIsRestDay;
+        final accentColor = isRestDay ? scheme.tertiary : scheme.primary;
+        final accentForeground = isRestDay
+            ? scheme.onTertiary
+            : scheme.onPrimary;
+        final exercises =
+            routineSnapshot.data?.exercises ?? const <RoutineExercise>[];
+
+        return Scaffold(
+          backgroundColor: theme.scaffoldBackgroundColor,
+          appBar: AppBar(
+            elevation: 0,
+            backgroundColor: accentColor,
+            foregroundColor: accentForeground,
+            actions: [
+              IconButton(
+                icon: const Icon(Icons.copy_all),
+                tooltip: 'Enviar rutina a otros días',
+                onPressed: exercises.isEmpty || isRestDay
+                    ? null
+                    : () => _copiarRutina(exercises),
+              ),
+            ],
           ),
-          Expanded(
-            child: StreamBuilder<DayRoutine>(
-              stream: _routineStream,
-              builder: (context, routineSnapshot) {
-                if (routineSnapshot.connectionState ==
-                    ConnectionState.waiting) {
-                  return const Center(child: CircularProgressIndicator());
-                }
-                if (routineSnapshot.hasError) {
-                  return _Error(message: '${routineSnapshot.error}');
-                }
-
-                final exercises =
-                    routineSnapshot.data?.exercises ??
-                    const <RoutineExercise>[];
-
-                return StreamBuilder<Set<String>>(
-                  stream: _historyStream,
-                  builder: (context, historySnapshot) {
-                    if (historySnapshot.hasError) {
-                      return _Error(message: '${historySnapshot.error}');
-                    }
-                    if (historySnapshot.connectionState ==
-                        ConnectionState.waiting) {
-                      return const Center(child: CircularProgressIndicator());
-                    }
-
-                    final completed = historySnapshot.data ?? const <String>{};
-
-                    return ListView.builder(
-                      padding: const EdgeInsets.only(top: 10, bottom: 100),
-                      itemCount: exercises.length,
-                      itemBuilder: (context, index) {
-                        final exercise = exercises[index];
-                        return _ExercisePill(
-                          exercise: exercise,
-                          completed: completed.contains(exercise.storageId),
-                          onChanged: (value) =>
-                              _setCompleted(exercise, value ?? false),
-                          onLongPress: () => _mostrarOpciones(exercise, index),
-                        );
-                      },
+          floatingActionButton: isRestDay
+              ? null
+              : FloatingActionButton(
+                  backgroundColor: scheme.primary,
+                  foregroundColor: scheme.onPrimary,
+                  shape: const CircleBorder(),
+                  onPressed: () async {
+                    await context.push<void>(
+                      Rutas.agregarEjercicio(widget.dayName),
                     );
                   },
-                );
-              },
+                  child: const Icon(LucideIcons.plus, size: 32),
+                ),
+          body: Column(
+            children: [
+              DayBanner(
+                title: widget.dayName,
+                color: accentColor,
+                foregroundColor: accentForeground,
+              ),
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Text(
+                  _fechaLegible,
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
+              _RestDayToggle(isRestDay: isRestDay, onChanged: _setRestDay),
+              Expanded(
+                child: _buildBody(
+                  routineSnapshot: routineSnapshot,
+                  isRestDay: isRestDay,
+                  accentColor: accentColor,
+                  exercises: exercises,
+                ),
+              ),
+              if (!isRestDay && exercises.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 12, right: 70),
+                  child: Text(
+                    'Mantén presionado un ejercicio para editarlo o eliminarlo',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: scheme.onSurfaceVariant,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildBody({
+    required AsyncSnapshot<DayRoutine> routineSnapshot,
+    required bool isRestDay,
+    required Color accentColor,
+    required List<RoutineExercise> exercises,
+  }) {
+    if (routineSnapshot.connectionState == ConnectionState.waiting &&
+        !routineSnapshot.hasData) {
+      return Center(child: CircularProgressIndicator(color: accentColor));
+    }
+    if (routineSnapshot.hasError) {
+      return _Error(message: '${routineSnapshot.error}');
+    }
+    if (isRestDay) {
+      return _RestDayEmptyState(exerciseCount: exercises.length);
+    }
+
+    return StreamBuilder<Set<String>>(
+      stream: _historyStream,
+      builder: (context, historySnapshot) {
+        if (historySnapshot.hasError) {
+          return _Error(message: '${historySnapshot.error}');
+        }
+        if (historySnapshot.connectionState == ConnectionState.waiting) {
+          return Center(child: CircularProgressIndicator(color: accentColor));
+        }
+
+        final completed = historySnapshot.data ?? const <String>{};
+
+        return ListView.builder(
+          padding: const EdgeInsets.only(top: 10, bottom: 100),
+          itemCount: exercises.length,
+          itemBuilder: (context, index) {
+            final exercise = exercises[index];
+            return _ExercisePill(
+              exercise: exercise,
+              completed: completed.contains(exercise.storageId),
+              onChanged: (value) => _setCompleted(exercise, value ?? false),
+              onLongPress: () => _mostrarOpciones(exercise, index),
+            );
+          },
+        );
+      },
+    );
+  }
+}
+
+class _CopyRoutineSheet extends StatefulWidget {
+  const _CopyRoutineSheet({
+    required this.sourceDay,
+    required this.exerciseCount,
+  });
+
+  final String sourceDay;
+  final int exerciseCount;
+
+  @override
+  State<_CopyRoutineSheet> createState() => _CopyRoutineSheetState();
+}
+
+class _CopyRoutineSheetState extends State<_CopyRoutineSheet> {
+  final Set<String> _seleccionados = {};
+  Map<String, DayRoutine> _rutinas = {};
+  bool _cargando = true;
+
+  List<String> get _dias =>
+      kDiasSemana.where((day) => day != widget.sourceDay).toList();
+
+  @override
+  void initState() {
+    super.initState();
+    _cargarRutinas();
+  }
+
+  Future<void> _cargarRutinas() async {
+    final rutinas = <String, DayRoutine>{};
+    for (final day in _dias) {
+      rutinas[day] = await RoutinesService.getDay(day);
+    }
+    if (!mounted) return;
+    setState(() {
+      _rutinas = rutinas;
+      _cargando = false;
+    });
+  }
+
+  void _alternarTodos() {
+    setState(() {
+      if (_seleccionados.length == _dias.length) {
+        _seleccionados.clear();
+      } else {
+        _seleccionados
+          ..clear()
+          ..addAll(_dias);
+      }
+    });
+  }
+
+  String _descripcion(DayRoutine? routine) {
+    if (routine == null) return 'Sin ejercicios';
+    if (routine.isRestDay) return 'Día de descanso';
+    final total = routine.exercises.length;
+    if (total == 0) return 'Sin ejercicios';
+    return total == 1 ? '1 ejercicio' : '$total ejercicios';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final altoLista = MediaQuery.sizeOf(context).height * 0.45;
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Center(
+            child: Container(
+              width: 40,
+              height: 4,
+              decoration: BoxDecoration(
+                color: scheme.secondary,
+                borderRadius: BorderRadius.circular(2),
+              ),
             ),
           ),
-          const Padding(
-            padding: EdgeInsets.only(bottom: 12, right: 70),
-            child: Text(
-              'Mantén presionado un ejercicio para editarlo o eliminarlo',
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 12, color: Color(0xFF777777)),
+          const SizedBox(height: 16),
+          Text(
+            'Enviar rutina a otros días',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 20,
+              fontWeight: FontWeight.bold,
+              color: scheme.primary,
             ),
           ),
+          const SizedBox(height: 6),
+          Text(
+            'Se copiarán ${widget.exerciseCount} '
+            '${widget.exerciseCount == 1 ? 'ejercicio' : 'ejercicios'} '
+            'de ${widget.sourceDay} en los días seleccionados.',
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 13, color: scheme.onSurfaceVariant),
+          ),
+          const SizedBox(height: 10),
+          if (_cargando)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 24),
+              child: Center(
+                child: CircularProgressIndicator(color: scheme.primary),
+              ),
+            )
+          else ...[
+            Align(
+              alignment: Alignment.centerRight,
+              child: TextButton(
+                onPressed: _alternarTodos,
+                child: Text(
+                  _seleccionados.length == _dias.length
+                      ? 'Quitar todos'
+                      : 'Seleccionar todos',
+                ),
+              ),
+            ),
+            ConstrainedBox(
+              constraints: BoxConstraints(maxHeight: altoLista),
+              child: ListView(
+                shrinkWrap: true,
+                children: [
+                  for (final day in _dias)
+                    CheckboxListTile(
+                      value: _seleccionados.contains(day),
+                      onChanged: (value) {
+                        setState(() {
+                          if (value == true) {
+                            _seleccionados.add(day);
+                          } else {
+                            _seleccionados.remove(day);
+                          }
+                        });
+                      },
+                      activeColor: scheme.primary,
+                      checkColor: scheme.onPrimary,
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(
+                        day,
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          color: scheme.onSurface,
+                        ),
+                      ),
+                      subtitle: Text(
+                        _descripcion(_rutinas[day]),
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: scheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 12),
+            FilledButton.icon(
+              onPressed: _seleccionados.isEmpty
+                  ? null
+                  : () =>
+                        Navigator.pop(context, Set<String>.of(_seleccionados)),
+              icon: const Icon(Icons.copy_all),
+              label: Text(
+                _seleccionados.isEmpty
+                    ? 'Selecciona uno o más días'
+                    : 'Copiar a ${_seleccionados.length} '
+                          '${_seleccionados.length == 1 ? 'día' : 'días'}',
+              ),
+            ),
+          ],
         ],
+      ),
+    );
+  }
+}
+
+class _RestDayToggle extends StatelessWidget {
+  const _RestDayToggle({required this.isRestDay, required this.onChanged});
+
+  final bool isRestDay;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final rest = scheme.tertiary;
+    final restDark = scheme.onTertiaryContainer;
+    final restLight = scheme.tertiaryContainer;
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
+      child: InkWell(
+        onTap: () => onChanged(!isRestDay),
+        borderRadius: BorderRadius.circular(30),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 220),
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+          decoration: BoxDecoration(
+            color: isRestDay ? restLight : scheme.surface,
+            borderRadius: BorderRadius.circular(30),
+            border: Border.all(
+              color: isRestDay ? rest : scheme.outlineVariant,
+              width: 2,
+            ),
+          ),
+          child: Row(
+            children: [
+              Icon(
+                LucideIcons.moon,
+                size: 22,
+                color: isRestDay ? restDark : scheme.onSurfaceVariant,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Día de descanso',
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.bold,
+                        color: isRestDay ? restDark : scheme.onSurface,
+                      ),
+                    ),
+                    Text(
+                      isRestDay
+                          ? 'Marcado con el color de descanso en el inicio'
+                          : 'Activa si este día no entrenas',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: isRestDay
+                            ? restDark.withValues(alpha: 0.8)
+                            : scheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Switch(
+                value: isRestDay,
+                onChanged: onChanged,
+                activeThumbColor: scheme.onTertiary,
+                activeTrackColor: rest,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _RestDayEmptyState extends StatelessWidget {
+  const _RestDayEmptyState({required this.exerciseCount});
+
+  final int exerciseCount;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final rest = scheme.tertiary;
+    final restDark = scheme.onTertiaryContainer;
+    final restLight = scheme.tertiaryContainer;
+
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 28),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 28),
+          decoration: BoxDecoration(
+            color: restLight,
+            borderRadius: BorderRadius.circular(28),
+            border: Border.all(color: rest, width: 2),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 68,
+                height: 68,
+                decoration: BoxDecoration(color: rest, shape: BoxShape.circle),
+                child: Icon(
+                  LucideIcons.moon,
+                  size: 34,
+                  color: scheme.onTertiary,
+                ),
+              ),
+              const SizedBox(height: 16),
+              Text(
+                'Día de descanso',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.bold,
+                  color: restDark,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                'Tómate el día para descansar y recuperar fuerzas para tu '
+                'próximo entrenamiento.',
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 14, height: 1.4, color: restDark),
+              ),
+              if (exerciseCount > 0) ...[
+                const SizedBox(height: 14),
+                Text(
+                  exerciseCount == 1
+                      ? 'Tu ejercicio guardado sigue intacto.'
+                      : 'Tus $exerciseCount ejercicios guardados siguen intactos.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w500,
+                    color: restDark.withValues(alpha: 0.78),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -250,13 +700,15 @@ class _Error extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(24),
         child: Text(
           'Error al cargar la rutina: $message',
           textAlign: TextAlign.center,
-          style: const TextStyle(color: kPrimaryColor),
+          style: TextStyle(color: scheme.error),
         ),
       ),
     );
@@ -278,7 +730,8 @@ class _ExercisePill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final foreground = completed ? textColor : kPrimaryColor;
+    final scheme = Theme.of(context).colorScheme;
+    final foreground = completed ? scheme.onPrimaryContainer : scheme.primary;
 
     return GestureDetector(
       onLongPress: onLongPress,
@@ -287,12 +740,9 @@ class _ExercisePill extends StatelessWidget {
         child: Container(
           width: 360,
           decoration: BoxDecoration(
-            color: completed ? backgroundCard : backgroundColor,
+            color: completed ? scheme.primaryContainer : scheme.surface,
             borderRadius: BorderRadius.circular(50),
-            border: Border.all(
-              color: completed ? textColor : kPrimaryColor,
-              width: 4,
-            ),
+            border: Border.all(color: scheme.primary, width: 4),
           ),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
@@ -301,9 +751,9 @@ class _ExercisePill extends StatelessWidget {
                 Checkbox(
                   value: completed,
                   onChanged: onChanged,
-                  activeColor: kPrimaryColor,
-                  checkColor: textColor,
-                  side: const BorderSide(color: kPrimaryColor, width: 2),
+                  activeColor: scheme.primary,
+                  checkColor: scheme.onPrimary,
+                  side: BorderSide(color: scheme.primary, width: 2),
                 ),
                 const SizedBox(width: 4),
                 Expanded(
@@ -333,13 +783,13 @@ class _ExercisePill extends StatelessWidget {
                 ClipRRect(
                   borderRadius: BorderRadius.circular(35),
                   child: exercise.image == null
-                      ? const SizedBox(
+                      ? SizedBox(
                           width: 70,
                           height: 70,
                           child: Icon(
                             LucideIcons.dumbbell,
                             size: 34,
-                            color: kSecondary,
+                            color: scheme.secondary,
                           ),
                         )
                       : Image.asset(

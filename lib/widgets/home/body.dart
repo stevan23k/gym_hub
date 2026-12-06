@@ -1,12 +1,13 @@
 import 'dart:async';
 
-import '../../screens/info_day.dart';
 import '../../widgets/DayCards.dart';
 import '../day_banner.dart';
 
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:gym_hub/constants.dart';
 import 'package:gym_hub/models/day_progress.dart';
+import 'package:gym_hub/ruta/rutas.dart';
 import 'package:gym_hub/services/calendar_service.dart';
 import 'package:intl/intl.dart';
 
@@ -89,20 +90,24 @@ class _ContainersMainState extends State<ContainersMain> {
         for (var i = 0; i < _diasSemana.length; i++)
           StreamBuilder<DayProgress>(
             stream: _progressStreams[i],
-            builder: (context, snapshot) => DayCard(
-              day: _diasSemana[i],
-              variant: _variantFor(i),
-              progress: snapshot.data,
-              onTap: () {
-                setState(() => _selected = i + 1);
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => InfoDayScreen(dayName: _diasSemana[i]),
-                  ),
-                );
-              },
-            ),
+            builder: (context, snapshot) {
+              final progress = snapshot.data;
+              final isRestDay = progress?.isRestDay ?? false;
+              return DayCard(
+                day: _diasSemana[i],
+                variant: _variantFor(i),
+                isRestDay: isRestDay,
+                progress: progress,
+                onTap: () async {
+                  setState(() => _selected = i + 1);
+                  await context.push<void>(
+                    Rutas.dia(_diasSemana[i]),
+                    extra: isRestDay,
+                  );
+                  if (mounted) setState(() => _selected = null);
+                },
+              );
+            },
           ),
       ],
     );

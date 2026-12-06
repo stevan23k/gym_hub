@@ -41,20 +41,39 @@ class LocalDatabase {
   LocalDatabase._();
 
   static const _nombreArchivo = 'gym_hub.db';
-  static const _version = 1;
+  static const _version = 2;
 
   static Database? _db;
+  static Future<Database>? _abriendo;
+  static int _esquemaVerificado = 0;
   static final _cambios = StreamController<String>.broadcast();
 
   /// Notifica el nombre de la tabla ('routines' o 'history') que cambió.
   static Stream<String> get changes => _cambios.stream;
 
-  static Future<Database> get database async {
+  static Future<Database> get database {
     final actual = _db;
-    if (actual != null) return actual;
+    if (actual != null && actual.isOpen && _esquemaVerificado == _version) {
+      return Future.value(actual);
+    }
+    return _abriendo ??= _abrirOActualizar().whenComplete(() {
+      _abriendo = null;
+    });
+  }
+
+  static Future<Database> _abrirOActualizar() async {
+    final actual = _db;
+    if (actual != null && actual.isOpen) {
+      await _asegurarEsquema(actual);
+      if (await actual.getVersion() < _version) {
+        await actual.setVersion(_version);
+      }
+      _esquemaVerificado = _version;
+      return actual;
+    }
 
     final ruta = p.join(await getDatabasesPath(), _nombreArchivo);
-    _db = await openDatabase(
+    final db = await openDatabase(
       ruta,
       version: _version,
       onCreate: (db, version) async {
@@ -64,6 +83,7 @@ class LocalDatabase {
             day TEXT NOT NULL,
             name TEXT NOT NULL,
             exercises TEXT NOT NULL,
+            is_rest INTEGER NOT NULL DEFAULT 0,
             updated_at INTEGER NOT NULL,
             pending INTEGER NOT NULL DEFAULT 0,
             PRIMARY KEY (uid, day)
@@ -81,8 +101,29 @@ class LocalDatabase {
           )
         ''');
       },
+      onUpgrade: (db, oldVersion, newVersion) async {
+        if (oldVersion < 2) {
+          await _asegurarEsquema(db);
+        }
+      },
+      onOpen: (db) async {
+        await _asegurarEsquema(db);
+      },
     );
-    return _db!;
+    _db = db;
+    _esquemaVerificado = _version;
+    return db;
+  }
+
+  static Future<void> _asegurarEsquema(DatabaseExecutor db) async {
+    final columnas = await db.rawQuery('PRAGMA table_info(routines)');
+    if (columnas.isEmpty) return;
+    final tieneIsRest = columnas.any((col) => col['name'] == 'is_rest');
+    if (!tieneIsRest) {
+      await db.execute(
+        'ALTER TABLE routines ADD COLUMN is_rest INTEGER NOT NULL DEFAULT 0',
+      );
+    }
   }
 
   static Future<void> init() async {
@@ -99,8 +140,10 @@ class LocalDatabase {
 
   static DayRoutine _rutinaDesdeFila(Map<String, Object?> fila) {
     final ejercicios = jsonDecode(fila['exercises'] as String) as List<dynamic>;
+    final isRest = fila['is_rest'];
     return DayRoutine(
       name: fila['name'] as String,
+      isRestDay: isRest == 1 || isRest == true,
       exercises: ejercicios
           .map(
             (e) =>
@@ -123,6 +166,7 @@ class LocalDatabase {
       'exercises': jsonEncode(
         routine.exercises.map((e) => e.toJson()).toList(),
       ),
+      'is_rest': routine.isRestDay ? 1 : 0,
       'updated_at': DateTime.now().microsecondsSinceEpoch,
       'pending': pending ? 1 : 0,
     };
@@ -219,10 +263,8 @@ class LocalDatabase {
     return _modificarRutina(
       uid,
       day,
-      (routine) => DayRoutine(
-        name: routine.name,
-        exercises: [...routine.exercises, exercise],
-      ),
+      (routine) =>
+          routine.copyWith(exercises: [...routine.exercises, exercise]),
     );
   }
 
@@ -236,7 +278,7 @@ class LocalDatabase {
       if (index < 0 || index >= routine.exercises.length) return routine;
       final ejercicios = [...routine.exercises];
       ejercicios[index] = exercise;
-      return DayRoutine(name: routine.name, exercises: ejercicios);
+      return routine.copyWith(exercises: ejercicios);
     });
   }
 
@@ -244,8 +286,16 @@ class LocalDatabase {
     return _modificarRutina(uid, day, (routine) {
       if (index < 0 || index >= routine.exercises.length) return routine;
       final ejercicios = [...routine.exercises]..removeAt(index);
-      return DayRoutine(name: routine.name, exercises: ejercicios);
+      return routine.copyWith(exercises: ejercicios);
     });
+  }
+
+  static Future<DayRoutine> setRestDay(String uid, String day, bool isRestDay) {
+    return _modificarRutina(
+      uid,
+      day,
+      (routine) => routine.copyWith(isRestDay: isRestDay),
+    );
   }
 
   static Future<Map<String, int>> routineTotals(String uid) async {

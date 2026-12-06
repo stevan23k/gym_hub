@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
-import 'package:gym_hub/constants.dart';
+import 'package:go_router/go_router.dart';
 import 'package:gym_hub/models/day.dart';
-import 'package:gym_hub/models/exercise.dart';
+import 'package:gym_hub/models/exercise_summary.dart';
 import 'package:gym_hub/services/exercise_service.dart';
 import 'package:gym_hub/services/routines_service.dart';
 import 'package:gym_hub/widgets/custom_button.dart';
@@ -36,7 +36,7 @@ class _EditExerciseScreenState extends State<EditExerciseScreen> {
     text: widget.exercise.reps.toString(),
   );
 
-  Exercise? _selected;
+  ExerciseSummary? _selected;
   String? _imagePath;
   bool _buscando = false;
   bool _guardando = false;
@@ -64,7 +64,7 @@ class _EditExerciseScreenState extends State<EditExerciseScreen> {
 
   String get _query => _exerciseController.text.trim();
 
-  List<Exercise> get _results {
+  List<ExerciseSummary> get _results {
     if (!_buscando || _query.isEmpty) return const [];
     if (_selected != null && _selected!.nameEs.trim() == _query) {
       return const [];
@@ -72,15 +72,12 @@ class _EditExerciseScreenState extends State<EditExerciseScreen> {
     return ExerciseService.search(_query).take(5).toList();
   }
 
-  void _select(Exercise exercise) {
+  void _select(ExerciseSummary exercise) {
     FocusScope.of(context).unfocus();
     setState(() {
       _selected = exercise;
       _exerciseController.text = exercise.nameEs;
-      _imagePath =
-          exercise.images.startAsset ??
-          exercise.images.peakAsset ??
-          exercise.images.mainAsset;
+      _imagePath = exercise.imageAsset;
     });
   }
 
@@ -97,7 +94,6 @@ class _EditExerciseScreenState extends State<EditExerciseScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Completa el ejercicio, las series y las repeticiones'),
-          backgroundColor: kPrimaryColor,
         ),
       );
       return;
@@ -116,15 +112,11 @@ class _EditExerciseScreenState extends State<EditExerciseScreen> {
           image: _imagePath,
         ),
       );
-      if (mounted) Navigator.pop(context, true);
+      if (mounted) context.pop(true);
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('No se pudo guardar: $e'),
-          backgroundColor: kPrimaryColor,
-        ),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('No se pudo guardar: $e')));
     } finally {
       if (mounted) {
         setState(() => _guardando = false);
@@ -132,13 +124,15 @@ class _EditExerciseScreenState extends State<EditExerciseScreen> {
     }
   }
 
-  Widget _buildResults(List<Exercise> results) {
+  Widget _buildResults(List<ExerciseSummary> results) {
+    final scheme = Theme.of(context).colorScheme;
+
     return Container(
       margin: const EdgeInsets.only(top: 8),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: scheme.surface,
         borderRadius: BorderRadius.circular(25),
-        border: Border.all(color: kSecondary, width: 2),
+        border: Border.all(color: scheme.outlineVariant, width: 2),
       ),
       child: Column(
         children: [
@@ -155,10 +149,10 @@ class _EditExerciseScreenState extends State<EditExerciseScreen> {
                     Expanded(
                       child: Text(
                         exercise.nameEs,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w600,
-                          color: kPrimaryColor,
+                          color: scheme.primary,
                         ),
                       ),
                     ),
@@ -173,17 +167,22 @@ class _EditExerciseScreenState extends State<EditExerciseScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     final results = _results;
 
     return Scaffold(
-      backgroundColor: backgroundColor,
+      backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
-        title: const Text(
+        title: Text(
           'Editar ejercicio',
-          style: TextStyle(fontWeight: FontWeight.bold, color: textColor),
+          style: TextStyle(
+            fontWeight: FontWeight.bold,
+            color: scheme.onPrimary,
+          ),
         ),
         elevation: 0,
-        backgroundColor: Theme.of(context).colorScheme.primary,
+        backgroundColor: scheme.primary,
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.symmetric(horizontal: 25),
@@ -195,10 +194,10 @@ class _EditExerciseScreenState extends State<EditExerciseScreen> {
               child: Text(
                 widget.dayName,
                 textAlign: TextAlign.center,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 30,
                   fontWeight: FontWeight.bold,
-                  color: kPrimaryColor,
+                  color: scheme.primary,
                 ),
               ),
             ),
@@ -212,9 +211,9 @@ class _EditExerciseScreenState extends State<EditExerciseScreen> {
             ),
             if (results.isNotEmpty) _buildResults(results),
             const SizedBox(height: 6),
-            const Text(
+            Text(
               'Escribí para buscar otro ejercicio y cambiar su imagen',
-              style: TextStyle(fontSize: 12, color: Color(0xFF777777)),
+              style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant),
             ),
             const SizedBox(height: 15),
             Row(
@@ -244,15 +243,15 @@ class _EditExerciseScreenState extends State<EditExerciseScreen> {
               clipBehavior: Clip.antiAlias,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(25),
-                border: Border.all(color: kSecondary, width: 2),
-                color: Colors.white,
+                border: Border.all(color: scheme.outlineVariant, width: 2),
+                color: scheme.surface,
               ),
               child: _imagePath == null
-                  ? const Center(
+                  ? Center(
                       child: Icon(
                         LucideIcons.dumbbell,
                         size: 60,
-                        color: kSecondary,
+                        color: scheme.secondary,
                       ),
                     )
                   : Image.asset(_imagePath!, fit: BoxFit.cover),

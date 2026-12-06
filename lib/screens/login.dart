@@ -1,6 +1,6 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import 'package:gym_hub/constants.dart';
+import 'package:go_router/go_router.dart';
 import 'package:gym_hub/ruta/rutas.dart';
 import 'package:gym_hub/services/auth_service.dart';
 import 'package:gym_hub/widgets/custom_button.dart';
@@ -45,7 +45,7 @@ class _LoginScreenState extends State<LoginScreen> {
     try {
       await AuthService.iniciarSesion(email: email, password: password);
       if (!mounted) return;
-      Navigator.of(context).pushNamedAndRemoveUntil(Rutas.inicio, (_) => false);
+      context.go(Rutas.inicio);
     } on FirebaseAuthException catch (e) {
       if (!mounted) return;
       setState(() => _error = AuthService.mensajeError(e));
@@ -61,8 +61,9 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+
     return Scaffold(
-      backgroundColor: backgroundColor,
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
@@ -70,21 +71,21 @@ class _LoginScreenState extends State<LoginScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const SizedBox(height: 48),
-              const Icon(Icons.fitness_center, size: 72, color: kPrimaryColor),
+              Icon(Icons.fitness_center, size: 72, color: scheme.primary),
               const SizedBox(height: 16),
-              const Text(
+              Text(
                 'Gym Hub',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 32,
                   fontWeight: FontWeight.bold,
-                  color: kPrimaryColor,
+                  color: scheme.primary,
                 ),
               ),
-              const Text(
+              Text(
                 'Inicia sesión para continuar',
                 textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 16, color: Color(0xFF555555)),
+                style: TextStyle(fontSize: 16, color: scheme.onSurfaceVariant),
               ),
               const SizedBox(height: 40),
               CustomTextField(
@@ -100,7 +101,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 suffixIcon: IconButton(
                   icon: Icon(
                     _verPassword ? Icons.visibility_off : Icons.visibility,
-                    color: kPrimaryColor,
+                    color: scheme.primary,
                   ),
                   tooltip: _verPassword
                       ? 'Ocultar contraseña'
@@ -113,7 +114,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 Text(
                   _error!,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(color: kPrimaryColor),
+                  style: TextStyle(color: scheme.error),
                 ),
                 const SizedBox(height: 12),
               ],
@@ -125,13 +126,12 @@ class _LoginScreenState extends State<LoginScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Text(
+                  Text(
                     '¿No tienes cuenta?',
-                    style: TextStyle(color: Color(0xFF555555)),
+                    style: TextStyle(color: scheme.onSurfaceVariant),
                   ),
                   TextButton(
-                    onPressed: () =>
-                        Navigator.of(context).pushNamed(Rutas.registro),
+                    onPressed: () => context.push(Rutas.registro),
                     child: const Text('Regístrate'),
                   ),
                 ],

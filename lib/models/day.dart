@@ -43,23 +43,44 @@ class RoutineExercise {
 }
 
 class DayRoutine {
-  DayRoutine({required this.name, List<RoutineExercise>? exercises})
-    : exercises = List.of(exercises ?? const []);
+  DayRoutine({
+    required this.name,
+    this.isRestDay = false,
+    List<RoutineExercise>? exercises,
+  }) : exercises = List.of(exercises ?? const []);
 
   factory DayRoutine.fromJson(Map<String, dynamic> json) {
     return DayRoutine(
-      name: json['name'] as String,
+      name: json['name'] as String? ?? '',
+      isRestDay: json['isRestDay'] == true || json['isRestDay'] == 1,
       exercises: (json['exercises'] as List? ?? const [])
-          .map((e) => RoutineExercise.fromJson(e as Map<String, dynamic>))
+          .map(
+            (e) =>
+                RoutineExercise.fromJson(Map<String, dynamic>.from(e as Map)),
+          )
           .toList(),
     );
   }
 
   final String name;
+  final bool isRestDay;
   final List<RoutineExercise> exercises;
+
+  DayRoutine copyWith({
+    String? name,
+    bool? isRestDay,
+    List<RoutineExercise>? exercises,
+  }) {
+    return DayRoutine(
+      name: name ?? this.name,
+      isRestDay: isRestDay ?? this.isRestDay,
+      exercises: exercises ?? this.exercises,
+    );
+  }
 
   Map<String, dynamic> toJson() => {
     'name': name,
+    'isRestDay': isRestDay,
     'exercises': exercises.map((e) => e.toJson()).toList(),
   };
 }

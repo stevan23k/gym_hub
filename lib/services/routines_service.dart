@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
+import 'package:gym_hub/constants.dart';
 import 'package:gym_hub/models/day.dart';
 import 'package:gym_hub/services/firebase_paths.dart';
 import 'package:gym_hub/services/local_database.dart';
@@ -134,6 +135,40 @@ class RoutinesService {
   static Future<void> removeExercise(String day, int index) async {
     final uid = FirebasePaths.uid;
     await LocalDatabase.removeExercise(uid, day, index);
+    unawaited(SyncService.pushPending());
+  }
+
+  /// Copia los ejercicios de [sourceDay] a los días de [targetDays].
+  ///
+  /// Reemplaza la rutina de cada destino y lo marca como día de entrenamiento.
+  static Future<void> copyRoutineToDays({
+    required String sourceDay,
+    required Iterable<String> targetDays,
+  }) async {
+    final uid = FirebasePaths.uid;
+    final source = await getDay(sourceDay);
+    if (source.exercises.isEmpty) return;
+
+    final destinos = targetDays
+        .where((day) => day != sourceDay && kDiasSemana.contains(day))
+        .toSet();
+    if (destinos.isEmpty) return;
+
+    for (final day in destinos) {
+      await LocalDatabase.saveRoutine(
+        uid: uid,
+        day: day,
+        routine: DayRoutine(name: day, exercises: source.exercises),
+        pending: true,
+      );
+    }
+    unawaited(SyncService.pushPending());
+  }
+
+  /// Marca o desmarca el día como día de descanso.
+  static Future<void> setRestDay(String day, bool isRestDay) async {
+    final uid = FirebasePaths.uid;
+    await LocalDatabase.setRestDay(uid, day, isRestDay);
     unawaited(SyncService.pushPending());
   }
 }

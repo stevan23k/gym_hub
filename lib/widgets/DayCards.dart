@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:gym_hub/constants.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:gym_hub/models/day_progress.dart';
 
 enum DayCardVariant { normal, selected, today }
@@ -42,12 +42,14 @@ class DayCard extends StatefulWidget {
     super.key,
     required this.day,
     this.variant = DayCardVariant.normal,
+    this.isRestDay = false,
     this.progress,
     this.onTap,
   });
 
   final String day;
   final DayCardVariant variant;
+  final bool isRestDay;
   final DayProgress? progress;
   final VoidCallback? onTap;
 
@@ -65,13 +67,35 @@ class _DayCardState extends State<DayCard> {
 
   @override
   Widget build(BuildContext context) {
-    final color = switch (widget.variant) {
-      DayCardVariant.normal => backgroundColor,
-      DayCardVariant.selected => kPrimaryColor,
-      DayCardVariant.today => backgroundCard,
-    };
-    final isLight = widget.variant == DayCardVariant.normal;
-    final labelColor = isLight ? kPrimaryColor : textColor;
+    final scheme = Theme.of(context).colorScheme;
+    final isNormal = widget.variant == DayCardVariant.normal;
+    final isToday = widget.variant == DayCardVariant.today;
+
+    final Color color;
+    final Color borderColor;
+    final Color labelColor;
+
+    if (widget.isRestDay) {
+      color = isNormal ? scheme.tertiary : scheme.tertiaryContainer;
+      borderColor = isNormal ? scheme.onTertiary : scheme.tertiary;
+      labelColor = isNormal ? scheme.onTertiary : scheme.onTertiaryContainer;
+    } else {
+      color = switch (widget.variant) {
+        DayCardVariant.normal => scheme.surface,
+        DayCardVariant.selected => scheme.primary,
+        DayCardVariant.today => scheme.secondaryContainer,
+      };
+      borderColor = switch (widget.variant) {
+        DayCardVariant.normal => scheme.primary,
+        DayCardVariant.selected => scheme.onPrimary,
+        DayCardVariant.today => scheme.onSecondaryContainer,
+      };
+      labelColor = switch (widget.variant) {
+        DayCardVariant.normal => scheme.primary,
+        DayCardVariant.selected => scheme.onPrimary,
+        DayCardVariant.today => scheme.onSecondaryContainer,
+      };
+    }
 
     return Padding(
       padding: const EdgeInsets.only(top: 10, bottom: 20),
@@ -85,45 +109,86 @@ class _DayCardState extends State<DayCard> {
           scale: _pressed ? 0.94 : 1,
           duration: const Duration(milliseconds: 120),
           curve: Curves.easeOutCubic,
-          child: Container(
-            width: widget.variant == DayCardVariant.normal ? 350 : 380,
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 220),
+            curve: Curves.easeOutCubic,
+            width: isNormal ? 350 : 380,
             height: 95,
             decoration: BoxDecoration(
               color: color,
               borderRadius: BorderRadius.circular(50),
-              border: Border.all(
-                color: widget.variant == DayCardVariant.normal
-                    ? kPrimaryColor
-                    : textColor,
-                width: 4,
-              ),
+              border: Border.all(color: borderColor, width: 4),
             ),
             child: Padding(
               padding: const EdgeInsets.only(left: 20, right: 14),
               child: Row(
                 children: [
-                  Text(
-                    widget.day,
-                    style: TextStyle(
-                      fontSize: 30,
-                      color: labelColor,
-                      fontWeight: FontWeight.bold,
-                    ),
+                  Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        widget.day,
+                        style: TextStyle(
+                          fontSize: 30,
+                          color: labelColor,
+                          fontWeight: FontWeight.bold,
+                          height: 1.1,
+                        ),
+                      ),
+                      if (widget.isRestDay)
+                        Text(
+                          isToday ? 'Hoy · Descanso' : 'Día de descanso',
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: labelColor.withValues(alpha: 0.9),
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                    ],
                   ),
                   const Spacer(),
-                  _ProgressRing(
-                    value: widget.progress?.percentage ?? 0,
-                    percent: widget.progress?.percent ?? 0,
-                    color: labelColor,
-                    trackColor: labelColor.withValues(alpha: 0.25),
-                    labelColor: labelColor,
-                  ),
+                  if (widget.isRestDay)
+                    _RestBadge(
+                      color: labelColor,
+                      trackColor: labelColor.withValues(alpha: 0.25),
+                    )
+                  else
+                    _ProgressRing(
+                      value: widget.progress?.percentage ?? 0,
+                      percent: widget.progress?.percent ?? 0,
+                      color: labelColor,
+                      trackColor: labelColor.withValues(alpha: 0.25),
+                      labelColor: labelColor,
+                    ),
                 ],
               ),
             ),
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Insignia circular para los días asignados como descanso.
+class _RestBadge extends StatelessWidget {
+  const _RestBadge({required this.color, required this.trackColor});
+
+  final Color color;
+  final Color trackColor;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 62,
+      height: 62,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: trackColor,
+        border: Border.all(color: color.withValues(alpha: 0.45), width: 2),
+      ),
+      child: Icon(LucideIcons.moon, size: 28, color: color),
     );
   }
 }

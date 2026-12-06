@@ -20,6 +20,7 @@ class CalendarService {
     StreamSubscription<DayRoutine>? routineSub;
     StreamSubscription<Set<String>>? historySub;
     var routine = const <String>[];
+    var isRestDay = false;
     Set<String>? completed;
 
     void emit() {
@@ -31,6 +32,7 @@ class CalendarService {
           date: key,
           completed: total > 0 && done > total ? total : done,
           total: total,
+          isRestDay: isRestDay,
         ),
       );
     }
@@ -38,6 +40,7 @@ class CalendarService {
     controller.onListen = () {
       routineSub = RoutinesService.watchDay(dayName).listen((value) {
         routine = value.exercises.map((e) => e.storageId).toList();
+        isRestDay = value.isRestDay;
         emit();
       }, onError: controller.addError);
       historySub = HistoryService.watchDay(date).listen((value) {

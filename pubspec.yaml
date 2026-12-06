@@ -46,6 +46,8 @@ dependencies:
     git:
       url: https://github.com/alexmod20/audio_control.git
       ref: 730c61d68cfb134c301f5a151e5a7f08660e6cce
+  go_router: ^17.5.0
+  shared_preferences: ^2.5.6
 
 dev_dependencies:
   flutter_test:

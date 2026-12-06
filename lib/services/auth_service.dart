@@ -3,6 +3,8 @@ import 'package:firebase_auth/firebase_auth.dart';
 class AuthService {
   static FirebaseAuth get _auth => FirebaseAuth.instance;
 
+  static User? get usuario => _auth.currentUser;
+
   static Stream<User?> authStateChanges() => _auth.authStateChanges();
 
   static Future<UserCredential> registrarse({

@@ -1,6 +1,6 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import 'package:gym_hub/constants.dart';
+import 'package:go_router/go_router.dart';
 import 'package:gym_hub/ruta/rutas.dart';
 import 'package:gym_hub/services/auth_service.dart';
 import 'package:gym_hub/widgets/custom_button.dart';
@@ -57,7 +57,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     try {
       await AuthService.registrarse(email: email, password: password);
       if (!mounted) return;
-      Navigator.of(context).pushNamedAndRemoveUntil(Rutas.inicio, (_) => false);
+      context.go(Rutas.inicio);
     } on FirebaseAuthException catch (e) {
       if (!mounted) return;
       setState(() => _error = AuthService.mensajeError(e));
@@ -73,12 +73,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+
     return Scaffold(
-      backgroundColor: backgroundColor,
       appBar: AppBar(
         title: const Text('Crear cuenta'),
-        backgroundColor: kPrimaryColor,
-        foregroundColor: textColor,
+        backgroundColor: scheme.primary,
+        foregroundColor: scheme.onPrimary,
       ),
       body: SafeArea(
         child: SingleChildScrollView(
@@ -86,20 +87,20 @@ class _RegisterScreenState extends State<RegisterScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Text(
+              Text(
                 'Regístrate',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 28,
                   fontWeight: FontWeight.bold,
-                  color: kPrimaryColor,
+                  color: scheme.primary,
                 ),
               ),
               const SizedBox(height: 8),
-              const Text(
+              Text(
                 'Crea tu cuenta para empezar a entrenar',
                 textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 16, color: Color(0xFF555555)),
+                style: TextStyle(fontSize: 16, color: scheme.onSurfaceVariant),
               ),
               const SizedBox(height: 32),
               CustomTextField(
@@ -115,7 +116,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 suffixIcon: IconButton(
                   icon: Icon(
                     _verPassword ? Icons.visibility_off : Icons.visibility,
-                    color: kPrimaryColor,
+                    color: scheme.primary,
                   ),
                   tooltip: _verPassword
                       ? 'Ocultar contraseña'
@@ -134,7 +135,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 Text(
                   _error!,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(color: kPrimaryColor),
+                  style: TextStyle(color: scheme.error),
                 ),
                 const SizedBox(height: 12),
               ],
@@ -146,13 +147,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Text(
+                  Text(
                     '¿Ya tienes cuenta?',
-                    style: TextStyle(color: Color(0xFF555555)),
+                    style: TextStyle(color: scheme.onSurfaceVariant),
                   ),
                   TextButton(
-                    onPressed: () =>
-                        Navigator.of(context).pushReplacementNamed(Rutas.login),
+                    onPressed: () => context.go(Rutas.login),
                     child: const Text('Inicia sesión'),
                   ),
                 ],

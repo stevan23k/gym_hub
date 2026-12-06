@@ -1,30 +1,34 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import 'package:gym_hub/main.dart';
+import 'package:gym_hub/models/exercise_summary.dart';
+import 'package:gym_hub/ruta/app_tabs.dart';
+import 'package:gym_hub/ruta/rutas.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  group('Rutas', () {
+    test('las pestañas principales tienen rutas únicas', () {
+      final paths = AppTab.values.map((tab) => tab.path).toSet();
+      expect(paths, hasLength(AppTab.values.length));
+      expect(paths, contains(Rutas.inicio));
+      expect(paths, contains(Rutas.calendario));
+      expect(paths, contains(Rutas.configuracion));
+    });
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    test('arma rutas hijas a partir del día', () {
+      expect(Rutas.dia('Lunes'), '/home/day/Lunes');
+      expect(
+        Rutas.agregarEjercicio('Miércoles'),
+        '/home/day/Mi%C3%A9rcoles/add',
+      );
+      expect(Rutas.editarEjercicio('Domingo', 2), '/home/day/Domingo/edit/2');
+    });
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+    test('la pantalla de aspecto cuelga de settings', () {
+      expect(Rutas.apariencia, '/settings/appearance');
+    });
+  });
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+  test('normaliza nombres para búsquedas sin acentos', () {
+    expect(normalizeExerciseText('Sentadilla Búlgara'), 'sentadilla bulgara');
+    expect(normalizeExerciseText('Press de Banca'), 'press de banca');
   });
 }
