@@ -10,7 +10,8 @@ enum AppThemeOption {
   ocean,
   forest,
   sunset,
-  lavender;
+  lavender,
+  discord;
 
   String get label => switch (this) {
     AppThemeOption.light => 'Claro',
@@ -19,6 +20,7 @@ enum AppThemeOption {
     AppThemeOption.forest => 'Bosque',
     AppThemeOption.sunset => 'Atardecer',
     AppThemeOption.lavender => 'Lavanda',
+    AppThemeOption.discord => 'Discord',
   };
 
   String get description => switch (this) {
@@ -29,6 +31,7 @@ enum AppThemeOption {
     AppThemeOption.sunset =>
       'Naranja, rosa y violeta con calidez de atardecer.',
     AppThemeOption.lavender => 'Violeta, azul y rosa en tonos suaves.',
+    AppThemeOption.discord => 'Tema inspirado en los colores de discord',
   };
 }
 
@@ -75,6 +78,13 @@ class AppThemes {
     tertiarySeed: const Color(0xFFD81B60),
   );
 
+  static final ThemeData discord = _buildTriad(
+    brightness: Brightness.dark,
+    primarySeed: const Color(0xFF7289da),
+    secondarySeed: const Color(0xFF424549),
+    tertiarySeed: const Color(0xFF1e2124),
+  );
+
   static ThemeData of(AppThemeOption option) => switch (option) {
     AppThemeOption.light => light,
     AppThemeOption.dark => dark,
@@ -82,6 +92,7 @@ class AppThemes {
     AppThemeOption.forest => forest,
     AppThemeOption.sunset => sunset,
     AppThemeOption.lavender => lavender,
+    AppThemeOption.discord => discord,
   };
 
   /// Combina tres paletas derivadas de semillas distintas para ampliar la
