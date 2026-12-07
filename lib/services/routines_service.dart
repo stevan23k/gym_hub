@@ -112,6 +112,7 @@ class RoutinesService {
             name: exercise.name,
             series: exercise.series,
             reps: exercise.reps,
+            durationSeconds: exercise.durationSeconds,
             image: exercise.image,
           )
         : exercise;

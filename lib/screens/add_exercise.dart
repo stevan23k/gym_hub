@@ -25,6 +25,8 @@ class _AddExerciseScreenState extends State<AddExerciseScreen> {
   final TextEditingController _exerciseController = TextEditingController();
   final TextEditingController _seriesController = TextEditingController();
   final TextEditingController _repsController = TextEditingController();
+  final TextEditingController _minutesController = TextEditingController();
+  final TextEditingController _secondsController = TextEditingController();
 
   ExerciseSummary? _selected;
   String? _customName;
@@ -32,6 +34,7 @@ class _AddExerciseScreenState extends State<AddExerciseScreen> {
   bool _loading = true;
   bool _guardando = false;
   bool _cargandoMas = false;
+  bool _porTiempo = false;
   int _visibles = _ejerciciosPorPagina;
 
   @override
@@ -45,6 +48,8 @@ class _AddExerciseScreenState extends State<AddExerciseScreen> {
     _exerciseController.dispose();
     _seriesController.dispose();
     _repsController.dispose();
+    _minutesController.dispose();
+    _secondsController.dispose();
     super.dispose();
   }
 
@@ -126,14 +131,31 @@ class _AddExerciseScreenState extends State<AddExerciseScreen> {
     return value == null || value <= 0 ? null : value;
   }
 
+  int? _durationSeconds() {
+    final minutesText = _minutesController.text.trim();
+    final secondsText = _secondsController.text.trim();
+    if (minutesText.isEmpty && secondsText.isEmpty) return null;
+
+    final minutes = int.tryParse(minutesText) ?? 0;
+    final seconds = int.tryParse(secondsText) ?? 0;
+    final total = minutes * 60 + seconds;
+    return total > 0 ? total : null;
+  }
+
   Future<void> _add() async {
     final name = _exerciseName.trim();
     final series = _positiveInt(_seriesController);
-    final reps = _positiveInt(_repsController);
-    if (name.isEmpty || series == null || reps == null) {
+    final duration = _porTiempo ? _durationSeconds() : null;
+    final reps = _porTiempo ? 0 : _positiveInt(_repsController);
+    final faltaCantidad = _porTiempo ? duration == null : reps == null;
+    if (name.isEmpty || series == null || faltaCantidad) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Completa el ejercicio, las series y las repeticiones'),
+        SnackBar(
+          content: Text(
+            _porTiempo
+                ? 'Completa el ejercicio, las series y el tiempo'
+                : 'Completa el ejercicio, las series y las repeticiones',
+          ),
         ),
       );
       return;
@@ -143,7 +165,13 @@ class _AddExerciseScreenState extends State<AddExerciseScreen> {
     try {
       await RoutinesService.addExercise(
         widget.dayName,
-        RoutineExercise(name: name, series: series, reps: reps, image: _image),
+        RoutineExercise(
+          name: name,
+          series: series,
+          reps: reps ?? 0,
+          durationSeconds: duration,
+          image: _image,
+        ),
       );
       if (mounted) context.pop();
     } catch (e) {
@@ -496,27 +524,75 @@ class _AddExerciseScreenState extends State<AddExerciseScreen> {
             ],
           ),
           const SizedBox(height: 8),
-          Row(
-            children: [
-              Expanded(
-                child: CustomTextField(
-                  controller: _repsController,
-                  keyboardType: TextInputType.number,
-                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                  label: 'Repeticiones',
-                ),
-              ),
-              const SizedBox(width: 15),
-              Expanded(
-                child: CustomTextField(
-                  controller: _seriesController,
-                  keyboardType: TextInputType.number,
-                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                  label: 'Series',
-                ),
-              ),
+          SegmentedButton<bool>(
+            segments: const [
+              ButtonSegment(value: false, label: Text('Repeticiones')),
+              ButtonSegment(value: true, label: Text('Tiempo')),
             ],
+            selected: {_porTiempo},
+            showSelectedIcon: false,
+            onSelectionChanged: (selection) =>
+                setState(() => _porTiempo = selection.first),
           ),
+          const SizedBox(height: 16),
+          if (_porTiempo) ...[
+            Row(
+              children: [
+                Expanded(
+                  child: CustomTextField(
+                    controller: _seriesController,
+                    keyboardType: TextInputType.number,
+                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                    label: 'Series',
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: CustomTextField(
+                    controller: _minutesController,
+                    keyboardType: TextInputType.number,
+                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                    label: 'Minutos',
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: CustomTextField(
+                    controller: _secondsController,
+                    keyboardType: TextInputType.number,
+                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                    label: 'Segundos',
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Duración de cada serie. Podés usar minutos, segundos o ambos.',
+              style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant),
+            ),
+          ] else
+            Row(
+              children: [
+                Expanded(
+                  child: CustomTextField(
+                    controller: _seriesController,
+                    keyboardType: TextInputType.number,
+                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                    label: 'Series',
+                  ),
+                ),
+                const SizedBox(width: 15),
+                Expanded(
+                  child: CustomTextField(
+                    controller: _repsController,
+                    keyboardType: TextInputType.number,
+                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                    label: 'Repeticiones',
+                  ),
+                ),
+              ],
+            ),
           const SizedBox(height: 25),
           CustomButton(
             text: _guardando ? 'Guardando...' : 'Agregar',

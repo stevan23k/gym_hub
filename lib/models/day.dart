@@ -3,6 +3,7 @@ class RoutineExercise {
     required this.name,
     required this.series,
     required this.reps,
+    this.durationSeconds,
     this.image,
     this.id = '',
   });
@@ -10,34 +11,59 @@ class RoutineExercise {
   factory RoutineExercise.fromJson(Map<String, dynamic> json) {
     final name = json['name'] as String;
     final series = (json['series'] as num).toInt();
-    final reps = (json['reps'] as num).toInt();
+    final reps = (json['reps'] as num?)?.toInt() ?? 0;
+    final rawDuration = (json['durationSeconds'] as num?)?.toInt();
+    final durationSeconds = rawDuration != null && rawDuration > 0
+        ? rawDuration
+        : null;
     return RoutineExercise(
-      id: json['id'] as String? ?? idFrom(name, series, reps),
+      id: json['id'] as String? ?? idFrom(name, series, reps, durationSeconds),
       name: name,
       series: series,
       reps: reps,
+      durationSeconds: durationSeconds,
       image: json['image'] as String?,
     );
   }
 
   /// Identificador estable para documentos antiguos que aún no tenían id.
-  static String idFrom(String name, int series, int reps) =>
-      '${name.trim().toLowerCase()}|$series|$reps';
+  ///
+  /// Los ejercicios por tiempo agregan la duración al identificador para no
+  /// chocar con el historial de una variante con repeticiones.
+  static String idFrom(
+    String name,
+    int series,
+    int reps, [
+    int? durationSeconds,
+  ]) {
+    final base = '${name.trim().toLowerCase()}|$series|$reps';
+    return durationSeconds == null || durationSeconds <= 0
+        ? base
+        : '$base|${durationSeconds}s';
+  }
 
   /// Identificador del ejercicio, usado como clave en el historial.
   final String id;
   final String name;
   final int series;
   final int reps;
+
+  /// Duración de cada serie en segundos. Es `null` en ejercicios por
+  /// repeticiones.
+  final int? durationSeconds;
   final String? image;
 
-  String get storageId => id.isEmpty ? idFrom(name, series, reps) : id;
+  bool get isTimed => durationSeconds != null && durationSeconds! > 0;
+
+  String get storageId =>
+      id.isEmpty ? idFrom(name, series, reps, durationSeconds) : id;
 
   Map<String, dynamic> toJson() => {
     'id': storageId,
     'name': name,
     'series': series,
     'reps': reps,
+    if (durationSeconds != null) 'durationSeconds': durationSeconds,
     if (image != null) 'image': image,
   };
 }

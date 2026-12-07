@@ -20,5 +20,9 @@ void main() {
     final detalle = await ExerciseService.details(resumen);
     expect(detalle.id, resumen.id);
     expect(detalle.nameEs, resumen.nameEs);
+
+    final porNombre = ExerciseService.findByName(resumen.nameEs);
+    expect(porNombre?.id, resumen.id);
+    expect(ExerciseService.findByName('Ejercicio inventado de prueba'), isNull);
   });
 }

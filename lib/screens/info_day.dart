@@ -1,12 +1,16 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:go_router/go_router.dart';
 import 'package:gym_hub/constants.dart';
 import 'package:gym_hub/models/day.dart';
 import 'package:gym_hub/ruta/rutas.dart';
+import 'package:gym_hub/services/exercise_service.dart';
 import 'package:gym_hub/services/firebase_paths.dart';
 import 'package:gym_hub/services/history_service.dart';
 import 'package:gym_hub/services/routines_service.dart';
+import 'package:gym_hub/widgets/exercise_preview.dart';
 import 'package:intl/intl.dart';
 
 import '../widgets/day_banner.dart';
@@ -38,6 +42,14 @@ class _InfoDayScreenState extends State<InfoDayScreen> {
     _date,
   );
 
+  @override
+  void initState() {
+    super.initState();
+    // Precarga el catálogo para abrir los detalles sin demora al tocar un
+    // ejercicio. Si falla, la ficha muestra igual los datos guardados.
+    unawaited(ExerciseService.load().catchError((_) {}));
+  }
+
   String get _fechaLegible {
     final texto = DateFormat("EEEE d 'de' MMMM", 'es').format(_date);
     return texto[0].toUpperCase() + texto.substring(1);
@@ -61,6 +73,34 @@ class _InfoDayScreenState extends State<InfoDayScreen> {
         SnackBar(content: Text('No se pudo actualizar el descanso: $e')),
       );
     }
+  }
+
+  /// Muestra la ficha del ejercicio. Si existe en el catálogo abre la vista
+  /// completa; si fue agregado manualmente, muestra sus datos guardados.
+  Future<void> _verDetalle(RoutineExercise exercise) async {
+    try {
+      await ExerciseService.load();
+    } catch (_) {
+      // Sin catálogo seguimos con el detalle básico.
+    }
+    if (!mounted) return;
+
+    final summary = ExerciseService.findByName(exercise.name);
+    if (summary != null) {
+      await showExercisePreviewSummary(context, summary, allowSelect: false);
+      return;
+    }
+
+    final scheme = Theme.of(context).colorScheme;
+    await showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: scheme.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      ),
+      builder: (_) =>
+          _SavedExerciseSheet(exercise: exercise, dayName: widget.dayName),
+    );
   }
 
   Future<void> _mostrarOpciones(RoutineExercise exercise, int index) async {
@@ -356,6 +396,7 @@ class _InfoDayScreenState extends State<InfoDayScreen> {
               exercise: exercise,
               completed: completed.contains(exercise.storageId),
               onChanged: (value) => _setCompleted(exercise, value ?? false),
+              onTap: () => _verDetalle(exercise),
               onLongPress: () => _mostrarOpciones(exercise, index),
             );
           },
@@ -720,12 +761,14 @@ class _ExercisePill extends StatelessWidget {
     required this.exercise,
     required this.completed,
     required this.onChanged,
+    required this.onTap,
     required this.onLongPress,
   });
 
   final RoutineExercise exercise;
   final bool completed;
   final ValueChanged<bool?> onChanged;
+  final VoidCallback onTap;
   final VoidCallback onLongPress;
 
   @override
@@ -734,7 +777,9 @@ class _ExercisePill extends StatelessWidget {
     final foreground = completed ? scheme.onPrimaryContainer : scheme.primary;
 
     return GestureDetector(
+      onTap: onTap,
       onLongPress: onLongPress,
+      behavior: HitTestBehavior.opaque,
       child: Padding(
         padding: const EdgeInsets.only(top: 10, bottom: 10),
         child: Container(
@@ -774,7 +819,10 @@ class _ExercisePill extends StatelessWidget {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        '${exercise.series} series · ${exercise.reps} reps',
+                        exercise.isTimed
+                            ? '${exercise.series} series · '
+                                  '${_formatExerciseDuration(exercise.durationSeconds!)}'
+                            : '${exercise.series} series · ${exercise.reps} reps',
                         style: TextStyle(fontSize: 14, color: foreground),
                       ),
                     ],
@@ -806,4 +854,161 @@ class _ExercisePill extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Ficha para ejercicios agregados a mano que no están en el catálogo.
+class _SavedExerciseSheet extends StatelessWidget {
+  const _SavedExerciseSheet({required this.exercise, required this.dayName});
+
+  final RoutineExercise exercise;
+  final String dayName;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final prescription = exercise.isTimed
+        ? '${exercise.series} series · '
+              '${_formatExerciseDuration(exercise.durationSeconds!)}'
+        : '${exercise.series} series · ${exercise.reps} reps';
+
+    return SafeArea(
+      top: false,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.sizeOf(context).height * 0.9,
+        ),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(24, 12, 24, 24),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Center(
+                child: Container(
+                  width: 42,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: scheme.secondary,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 18),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(24),
+                child: AspectRatio(
+                  aspectRatio: 16 / 10,
+                  child: exercise.image == null
+                      ? Container(
+                          color: scheme.primary.withValues(alpha: 0.06),
+                          child: Icon(
+                            LucideIcons.dumbbell,
+                            size: 64,
+                            color: scheme.secondary,
+                          ),
+                        )
+                      : Image.asset(
+                          exercise.image!,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, _, _) => Container(
+                            color: scheme.primary.withValues(alpha: 0.06),
+                            child: Icon(
+                              LucideIcons.dumbbell,
+                              size: 64,
+                              color: scheme.secondary,
+                            ),
+                          ),
+                        ),
+                ),
+              ),
+              const SizedBox(height: 18),
+              Text(
+                exercise.name,
+                style: TextStyle(
+                  fontSize: 24,
+                  fontWeight: FontWeight.bold,
+                  color: scheme.primary,
+                ),
+              ),
+              const SizedBox(height: 12),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  _SavedMetaChip(icon: LucideIcons.calendar, label: dayName),
+                  _SavedMetaChip(
+                    icon: exercise.isTimed
+                        ? LucideIcons.timer
+                        : LucideIcons.repeat,
+                    label: prescription,
+                  ),
+                ],
+              ),
+              const SizedBox(height: 18),
+              Text(
+                'Este ejercicio se agregó manualmente, por eso no tiene '
+                'instrucciones del catálogo.',
+                style: TextStyle(
+                  fontSize: 14,
+                  height: 1.4,
+                  color: scheme.onSurfaceVariant,
+                ),
+              ),
+              const SizedBox(height: 20),
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: const Text('Cerrar'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SavedMetaChip extends StatelessWidget {
+  const _SavedMetaChip({required this.icon, required this.label});
+
+  final IconData icon;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+      decoration: BoxDecoration(
+        color: scheme.primary.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 14, color: scheme.primary),
+          const SizedBox(width: 5),
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              color: scheme.primary,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+String _formatExerciseDuration(int totalSeconds) {
+  final hours = totalSeconds ~/ 3600;
+  final minutes = (totalSeconds % 3600) ~/ 60;
+  final seconds = totalSeconds % 60;
+  final parts = <String>[
+    if (hours > 0) '$hours h',
+    if (minutes > 0) '$minutes min',
+    if (seconds > 0 || (hours == 0 && minutes == 0)) '$seconds s',
+  ];
+  return parts.join(' ');
 }
