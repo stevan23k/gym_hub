@@ -11,7 +11,9 @@ enum AppThemeOption {
   forest,
   sunset,
   lavender,
-  discord;
+  discord,
+  rose,
+  love;
 
   String get label => switch (this) {
     AppThemeOption.light => 'Claro',
@@ -21,6 +23,8 @@ enum AppThemeOption {
     AppThemeOption.sunset => 'Atardecer',
     AppThemeOption.lavender => 'Lavanda',
     AppThemeOption.discord => 'Discord',
+    AppThemeOption.rose => 'Rose',
+    AppThemeOption.love => 'Love',
   };
 
   String get description => switch (this) {
@@ -31,11 +35,27 @@ enum AppThemeOption {
     AppThemeOption.sunset =>
       'Naranja, rosa y violeta con calidez de atardecer.',
     AppThemeOption.lavender => 'Violeta, azul y rosa en tonos suaves.',
-    AppThemeOption.discord => 'Tema inspirado en los colores de discord',
+    AppThemeOption.discord => 'Tema inspirado en los colores de Discord.',
+    AppThemeOption.rose => 'Paleta de color rosa, agradable.',
+    AppThemeOption.love =>
+      'El amor es como una rosa: hermoso, pero a la vez frágil.',
   };
 }
 
 class AppThemes {
+  static final love = _buildTriad(
+    brightness: Brightness.light,
+    primarySeed: const Color(0xFF892325),
+    secondarySeed: const Color(0xFFF10222),
+    tertiarySeed: const Color(0xFFFFF9F2),
+  );
+
+  static final rose = _buildTriad(
+    brightness: Brightness.dark,
+    primarySeed: const Color(0xFF6D0008),
+    secondarySeed: const Color(0xFF45C7A),
+    tertiarySeed: const Color(0xFFF2CED8),
+  );
   static final light = _buildTriad(
     brightness: Brightness.light,
     primarySeed: const Color(0xFF4F46E5),
@@ -93,6 +113,8 @@ class AppThemes {
     AppThemeOption.sunset => sunset,
     AppThemeOption.lavender => lavender,
     AppThemeOption.discord => discord,
+    AppThemeOption.rose => rose,
+    AppThemeOption.love => love,
   };
 
   /// Combina tres paletas derivadas de semillas distintas para ampliar la
