@@ -2,9 +2,9 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
-import 'package:go_router/go_router.dart';
 import 'package:gym_hub/constants.dart';
 import 'package:gym_hub/models/day.dart';
+import 'package:gym_hub/ruta/app_transitions.dart';
 import 'package:gym_hub/ruta/rutas.dart';
 import 'package:gym_hub/services/exercise_service.dart';
 import 'package:gym_hub/services/firebase_paths.dart';
@@ -103,7 +103,11 @@ class _InfoDayScreenState extends State<InfoDayScreen> {
     );
   }
 
-  Future<void> _mostrarOpciones(RoutineExercise exercise, int index) async {
+  Future<void> _mostrarOpciones(
+    RoutineExercise exercise,
+    int index,
+    ContainerTransformOrigin? origin,
+  ) async {
     final scheme = Theme.of(context).colorScheme;
 
     final accion = await showModalBottomSheet<_AccionEjercicio>(
@@ -167,9 +171,11 @@ class _InfoDayScreenState extends State<InfoDayScreen> {
 
     switch (accion) {
       case _AccionEjercicio.editar:
-        final guardado = await context.push<bool>(
+        final guardado = await pushContainerTransformWithOrigin<bool>(
+          context,
           Rutas.editarEjercicio(widget.dayName, index),
           extra: exercise,
+          origin: origin,
         );
         if (guardado == true && mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
@@ -302,16 +308,21 @@ class _InfoDayScreenState extends State<InfoDayScreen> {
           ),
           floatingActionButton: isRestDay
               ? null
-              : FloatingActionButton(
-                  backgroundColor: scheme.primary,
-                  foregroundColor: scheme.onPrimary,
-                  shape: const CircleBorder(),
-                  onPressed: () async {
-                    await context.push<void>(
-                      Rutas.agregarEjercicio(widget.dayName),
-                    );
-                  },
-                  child: const Icon(LucideIcons.plus, size: 32),
+              : Builder(
+                  builder: (fabContext) => FloatingActionButton(
+                    backgroundColor: scheme.primary,
+                    foregroundColor: scheme.onPrimary,
+                    shape: const CircleBorder(),
+                    onPressed: () async {
+                      await pushContainerTransform<void>(
+                        fabContext,
+                        Rutas.agregarEjercicio(widget.dayName),
+                        borderRadius: BorderRadius.circular(28),
+                        color: scheme.primary,
+                      );
+                    },
+                    child: const Icon(LucideIcons.plus, size: 32),
+                  ),
                 ),
           body: Column(
             children: [
@@ -397,7 +408,8 @@ class _InfoDayScreenState extends State<InfoDayScreen> {
               completed: completed.contains(exercise.storageId),
               onChanged: (value) => _setCompleted(exercise, value ?? false),
               onTap: () => _verDetalle(exercise),
-              onLongPress: () => _mostrarOpciones(exercise, index),
+              onLongPress: (origin) =>
+                  _mostrarOpciones(exercise, index, origin),
             );
           },
         );
@@ -769,85 +781,97 @@ class _ExercisePill extends StatelessWidget {
   final bool completed;
   final ValueChanged<bool?> onChanged;
   final VoidCallback onTap;
-  final VoidCallback onLongPress;
+  final void Function(ContainerTransformOrigin? origin) onLongPress;
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final foreground = completed ? scheme.onPrimaryContainer : scheme.primary;
+    final cardColor = completed ? scheme.primaryContainer : scheme.surface;
 
-    return GestureDetector(
-      onTap: onTap,
-      onLongPress: onLongPress,
-      behavior: HitTestBehavior.opaque,
-      child: Padding(
-        padding: const EdgeInsets.only(top: 10, bottom: 10),
-        child: Container(
-          width: 360,
-          decoration: BoxDecoration(
-            color: completed ? scheme.primaryContainer : scheme.surface,
-            borderRadius: BorderRadius.circular(50),
-            border: Border.all(color: scheme.primary, width: 4),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
-            child: Row(
-              children: [
-                Checkbox(
-                  value: completed,
-                  onChanged: onChanged,
-                  activeColor: scheme.primary,
-                  checkColor: scheme.onPrimary,
-                  side: BorderSide(color: scheme.primary, width: 2),
-                ),
-                const SizedBox(width: 4),
-                Expanded(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        exercise.name,
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
-                          color: foreground,
-                          decoration: completed
-                              ? TextDecoration.lineThrough
-                              : null,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        exercise.isTimed
-                            ? '${exercise.series} series · '
-                                  '${_formatExerciseDuration(exercise.durationSeconds!)}'
-                            : '${exercise.series} series · ${exercise.reps} reps',
-                        style: TextStyle(fontSize: 14, color: foreground),
-                      ),
-                    ],
+    return Padding(
+      padding: const EdgeInsets.only(top: 10, bottom: 10),
+      child: Builder(
+        builder: (pillContext) => GestureDetector(
+          onTap: onTap,
+          onLongPress: () {
+            final origin = ContainerTransformOrigin.fromContext(
+              pillContext,
+              borderRadius: BorderRadius.circular(50),
+              color: cardColor,
+              borderColor: scheme.primary,
+              borderWidth: 4,
+            );
+            onLongPress(origin);
+          },
+          behavior: HitTestBehavior.opaque,
+          child: Container(
+            width: 360,
+            decoration: BoxDecoration(
+              color: cardColor,
+              borderRadius: BorderRadius.circular(50),
+              border: Border.all(color: scheme.primary, width: 4),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+              child: Row(
+                children: [
+                  Checkbox(
+                    value: completed,
+                    onChanged: onChanged,
+                    activeColor: scheme.primary,
+                    checkColor: scheme.onPrimary,
+                    side: BorderSide(color: scheme.primary, width: 2),
                   ),
-                ),
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(35),
-                  child: exercise.image == null
-                      ? SizedBox(
-                          width: 70,
-                          height: 70,
-                          child: Icon(
-                            LucideIcons.dumbbell,
-                            size: 34,
-                            color: scheme.secondary,
+                  const SizedBox(width: 4),
+                  Expanded(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          exercise.name,
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                            color: foreground,
+                            decoration: completed
+                                ? TextDecoration.lineThrough
+                                : null,
                           ),
-                        )
-                      : Image.asset(
-                          exercise.image!,
-                          width: 70,
-                          height: 70,
-                          fit: BoxFit.cover,
                         ),
-                ),
-              ],
+                        const SizedBox(height: 4),
+                        Text(
+                          exercise.isTimed
+                              ? '${exercise.series} series · '
+                                    '${_formatExerciseDuration(exercise.durationSeconds!)}'
+                              : '${exercise.series} series · ${exercise.reps} reps',
+                          style: TextStyle(fontSize: 14, color: foreground),
+                        ),
+                      ],
+                    ),
+                  ),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(35),
+                    child: exercise.image == null
+                        ? SizedBox(
+                            width: 70,
+                            height: 70,
+                            child: Icon(
+                              LucideIcons.dumbbell,
+                              size: 34,
+                              color: scheme.secondary,
+                            ),
+                          )
+                        : Image.asset(
+                            exercise.image!,
+                            width: 70,
+                            height: 70,
+                            fit: BoxFit.cover,
+                          ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),

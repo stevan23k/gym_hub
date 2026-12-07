@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:gym_hub/models/day_progress.dart';
+import 'package:gym_hub/ruta/app_transitions.dart';
 
 enum DayCardVariant { normal, selected, today }
 
@@ -45,6 +46,7 @@ class DayCard extends StatefulWidget {
     this.isRestDay = false,
     this.progress,
     this.onTap,
+    this.onContainerTap,
   });
 
   final String day;
@@ -52,12 +54,14 @@ class DayCard extends StatefulWidget {
   final bool isRestDay;
   final DayProgress? progress;
   final VoidCallback? onTap;
+  final void Function(ContainerTransformOrigin? origin)? onContainerTap;
 
   @override
   State<DayCard> createState() => _DayCardState();
 }
 
 class _DayCardState extends State<DayCard> {
+  final GlobalKey _cardKey = GlobalKey();
   bool _pressed = false;
 
   void _setPressed(bool value) {
@@ -104,12 +108,27 @@ class _DayCardState extends State<DayCard> {
         onTapDown: (_) => _setPressed(true),
         onTapUp: (_) => _setPressed(false),
         onTapCancel: () => _setPressed(false),
-        onTap: widget.onTap,
+        onTap: widget.onContainerTap != null
+            ? () {
+                final cardContext = _cardKey.currentContext;
+                final origin = cardContext == null
+                    ? null
+                    : ContainerTransformOrigin.fromContext(
+                        cardContext,
+                        borderRadius: BorderRadius.circular(50),
+                        color: color,
+                        borderColor: borderColor,
+                        borderWidth: 4,
+                      );
+                widget.onContainerTap!(origin);
+              }
+            : widget.onTap,
         child: AnimatedScale(
           scale: _pressed ? 0.94 : 1,
           duration: const Duration(milliseconds: 120),
           curve: Curves.easeOutCubic,
           child: AnimatedContainer(
+            key: _cardKey,
             duration: const Duration(milliseconds: 220),
             curve: Curves.easeOutCubic,
             width: isNormal ? 350 : 380,

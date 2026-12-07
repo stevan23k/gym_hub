@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:gym_hub/models/day.dart';
 import 'package:gym_hub/ruta/app_tabs.dart';
+import 'package:gym_hub/ruta/app_transitions.dart';
 import 'package:gym_hub/ruta/auth_refresh.dart';
 import 'package:gym_hub/ruta/main_shell.dart';
 import 'package:gym_hub/ruta/rutas.dart';
@@ -39,12 +40,31 @@ class AppRouter {
     refreshListenable: _auth,
     redirect: _redirect,
     routes: [
-      GoRoute(path: Rutas.splash, builder: (_, _) => const SplashScreen()),
-      GoRoute(path: Rutas.login, builder: (_, _) => const LoginScreen()),
-      GoRoute(path: Rutas.registro, builder: (_, _) => const RegisterScreen()),
-      StatefulShellRoute.indexedStack(
-        builder: (_, _, navigationShell) =>
-            MainShell(navigationShell: navigationShell),
+      GoRoute(
+        path: Rutas.splash,
+        pageBuilder: (_, state) =>
+            appTransitionPage(state, const SplashScreen()),
+      ),
+      GoRoute(
+        path: Rutas.login,
+        pageBuilder: (_, state) =>
+            appTransitionPage(state, const LoginScreen()),
+      ),
+      GoRoute(
+        path: Rutas.registro,
+        pageBuilder: (_, state) =>
+            appTransitionPage(state, const RegisterScreen()),
+      ),
+      StatefulShellRoute(
+        pageBuilder: (_, state, navigationShell) => appTransitionPage(
+          state,
+          MainShell(navigationShell: navigationShell),
+        ),
+        navigatorContainerBuilder: (_, navigationShell, children) =>
+            AnimatedBranchContainer(
+              currentIndex: navigationShell.currentIndex,
+              children: children,
+            ),
         branches: [
           StatefulShellBranch(
             navigatorKey: GlobalKey<NavigatorState>(debugLabel: 'inicio'),
@@ -56,33 +76,45 @@ class AppRouter {
                   GoRoute(
                     path: 'day/:dayName',
                     parentNavigatorKey: _rootNavigatorKey,
-                    builder: (_, state) => InfoDayScreen(
-                      dayName: state.pathParameters['dayName']!,
-                      initialIsRestDay: state.extra == true,
+                    pageBuilder: (_, state) => appTransitionPage(
+                      state,
+                      InfoDayScreen(
+                        dayName: state.pathParameters['dayName']!,
+                        initialIsRestDay: state.extra == true,
+                      ),
                     ),
                     routes: [
                       GoRoute(
                         path: 'add',
                         parentNavigatorKey: _rootNavigatorKey,
-                        builder: (_, state) => AddExerciseScreen(
-                          dayName: state.pathParameters['dayName']!,
+                        pageBuilder: (_, state) => appTransitionPage(
+                          state,
+                          AddExerciseScreen(
+                            dayName: state.pathParameters['dayName']!,
+                          ),
                         ),
                       ),
                       GoRoute(
                         path: 'edit/:index',
                         parentNavigatorKey: _rootNavigatorKey,
-                        builder: (_, state) {
+                        pageBuilder: (_, state) {
                           final index = int.tryParse(
                             state.pathParameters['index'] ?? '',
                           );
                           final exercise = state.extra;
                           if (index == null || exercise is! RoutineExercise) {
-                            return const _RutaInvalidaScreen();
+                            return appTransitionPage(
+                              state,
+                              const _RutaInvalidaScreen(),
+                            );
                           }
-                          return EditExerciseScreen(
-                            dayName: state.pathParameters['dayName']!,
-                            index: index,
-                            exercise: exercise,
+                          return appTransitionPage(
+                            state,
+                            EditExerciseScreen(
+                              dayName: state.pathParameters['dayName']!,
+                              index: index,
+                              exercise: exercise,
+                            ),
                           );
                         },
                       ),
@@ -113,7 +145,8 @@ class AppRouter {
                   GoRoute(
                     path: 'appearance',
                     parentNavigatorKey: _rootNavigatorKey,
-                    builder: (_, _) => const AppearanceScreen(),
+                    pageBuilder: (_, state) =>
+                        appTransitionPage(state, const AppearanceScreen()),
                   ),
                 ],
               ),

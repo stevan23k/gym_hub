@@ -4,9 +4,9 @@ import '../../widgets/DayCards.dart';
 import '../day_banner.dart';
 
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 import 'package:gym_hub/constants.dart';
 import 'package:gym_hub/models/day_progress.dart';
+import 'package:gym_hub/ruta/app_transitions.dart';
 import 'package:gym_hub/ruta/rutas.dart';
 import 'package:gym_hub/services/calendar_service.dart';
 import 'package:intl/intl.dart';
@@ -70,15 +70,12 @@ class ContainersMain extends StatefulWidget {
 }
 
 class _ContainersMainState extends State<ContainersMain> {
-  int? _selected;
-
   /// Avance en tiempo real de cada día de la semana actual.
   late final List<Stream<DayProgress>> _progressStreams = [
     for (final day in _diasSemana) CalendarService.watchDay(day),
   ];
 
   DayCardVariant _variantFor(int index) {
-    if (index + 1 == _selected) return DayCardVariant.selected;
     if (index + 1 == widget.weekday) return DayCardVariant.today;
     return DayCardVariant.normal;
   }
@@ -98,14 +95,13 @@ class _ContainersMainState extends State<ContainersMain> {
                 variant: _variantFor(i),
                 isRestDay: isRestDay,
                 progress: progress,
-                onTap: () async {
-                  setState(() => _selected = i + 1);
-                  await context.push<void>(
-                    Rutas.dia(_diasSemana[i]),
-                    extra: isRestDay,
-                  );
-                  if (mounted) setState(() => _selected = null);
-                },
+                onContainerTap: (origin) =>
+                    pushContainerTransformWithOrigin<void>(
+                      context,
+                      Rutas.dia(_diasSemana[i]),
+                      extra: isRestDay,
+                      origin: origin,
+                    ),
               );
             },
           ),
