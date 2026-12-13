@@ -50,6 +50,7 @@ class _BodyState extends State<Body> {
         DayBanner(title: dayWeek),
         Expanded(
           child: SingleChildScrollView(
+            padding: const EdgeInsets.only(bottom: kDockClearance),
             child: ContainersMain(weekday: now.weekday),
           ),
         ),

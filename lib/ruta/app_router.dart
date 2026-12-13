@@ -15,6 +15,7 @@ import 'package:gym_hub/screens/info_day.dart';
 import 'package:gym_hub/screens/login.dart';
 import 'package:gym_hub/screens/register.dart';
 import 'package:gym_hub/screens/settings.dart';
+import 'package:gym_hub/screens/statistics.dart';
 import 'package:gym_hub/widgets/home/body.dart';
 
 /// Router central de la app.
@@ -22,8 +23,8 @@ import 'package:gym_hub/widgets/home/body.dart';
 /// Estructura:
 /// - `/` splash mientras Firebase restaura la sesión.
 /// - `/login` y `/register` fuera del shell.
-/// - `/home`, `/calendar` y `/settings` dentro de un [StatefulShellRoute],
-///   cada una con su propia pila de navegación.
+/// - `/home`, `/calendar`, `/stats` y `/settings` dentro de un
+///   [StatefulShellRoute], cada una con su propia pila de navegación.
 /// - Rutas hijas como `/home/day/:dayName` se abren en el navegador raíz
 ///   para mostrarse a pantalla completa sobre la barra inferior.
 class AppRouter {
@@ -134,6 +135,15 @@ class AppRouter {
             ],
           ),
           StatefulShellBranch(
+            navigatorKey: GlobalKey<NavigatorState>(debugLabel: 'estadisticas'),
+            routes: [
+              GoRoute(
+                path: AppTab.estadisticas.path,
+                builder: (_, _) => const StatisticsScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
             navigatorKey: GlobalKey<NavigatorState>(
               debugLabel: 'configuracion',
             ),
@@ -189,6 +199,8 @@ class AppRouter {
         return Rutas.inicio;
       case '/calendario':
         return Rutas.calendario;
+      case '/estadisticas':
+        return Rutas.estadisticas;
       case '/configuracion':
       case '/config':
         return Rutas.configuracion;

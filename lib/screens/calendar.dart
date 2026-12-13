@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:gym_hub/constants.dart';
 import 'package:gym_hub/models/day_progress.dart';
 import 'package:gym_hub/services/calendar_service.dart';
 import 'package:gym_hub/services/firebase_paths.dart';
@@ -214,12 +215,20 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 builder: (context, constraints) {
                   final semanas = (celdas.length / 7).ceil();
                   final altoCelda =
-                      ((constraints.maxHeight - 190 - (semanas - 1) * 5) /
+                      ((constraints.maxHeight -
+                                  190 -
+                                  kDockClearance -
+                                  (semanas - 1) * 5) /
                               semanas)
                           .clamp(36.0, 52.0)
                           .toDouble();
                   return SingleChildScrollView(
-                    padding: const EdgeInsets.fromLTRB(14, 6, 14, 20),
+                    padding: const EdgeInsets.fromLTRB(
+                      14,
+                      6,
+                      14,
+                      kDockClearance,
+                    ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [

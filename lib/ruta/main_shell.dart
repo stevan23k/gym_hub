@@ -53,6 +53,7 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
     final scheme = Theme.of(context).colorScheme;
 
     return Scaffold(
+      extendBody: true,
       appBar: AppBar(
         elevation: 0,
         backgroundColor: scheme.primary,

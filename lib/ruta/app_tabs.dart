@@ -19,6 +19,12 @@ enum AppTab {
     title: 'Calendario',
     icon: LucideIcons.calendar,
   ),
+  estadisticas(
+    path: Rutas.estadisticas,
+    label: 'Estadísticas',
+    title: 'Estadísticas',
+    icon: LucideIcons.chart_no_axes_column,
+  ),
   configuracion(
     path: Rutas.configuracion,
     label: 'Configuración',

@@ -182,6 +182,18 @@ class LocalDatabase {
     return filas.isEmpty ? null : _rutinaDesdeFila(filas.first);
   }
 
+  /// Todas las rutinas guardadas, indexadas por nombre de día.
+  static Future<Map<String, DayRoutine>> allRoutines(String uid) async {
+    final filas = await (await database).query(
+      'routines',
+      where: 'uid = ?',
+      whereArgs: [uid],
+    );
+    return {
+      for (final fila in filas) fila['day'] as String: _rutinaDesdeFila(fila),
+    };
+  }
+
   static Future<bool> isRoutinePending(String uid, String day) async {
     final filas = await (await database).query(
       'routines',
@@ -468,6 +480,20 @@ class LocalDatabase {
       'history',
       where: 'uid = ? AND date >= ? AND date < ?',
       whereArgs: [uid, from, to],
+    );
+    return {
+      for (final fila in filas)
+        fila['date'] as String: _completadosDesdeFila(fila),
+    };
+  }
+
+  /// Historial completo del usuario, ordenado por fecha ascendente.
+  static Future<Map<String, Set<String>>> allHistory(String uid) async {
+    final filas = await (await database).query(
+      'history',
+      where: 'uid = ?',
+      whereArgs: [uid],
+      orderBy: 'date ASC',
     );
     return {
       for (final fila in filas)

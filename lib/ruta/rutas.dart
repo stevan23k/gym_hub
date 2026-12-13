@@ -10,6 +10,7 @@ class Rutas {
 
   static const String inicio = '/home';
   static const String calendario = '/calendar';
+  static const String estadisticas = '/stats';
   static const String configuracion = '/settings';
 
   static const String apariencia = '$configuracion/appearance';

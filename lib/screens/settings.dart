@@ -62,7 +62,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final scheme = theme.colorScheme;
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 24, 20, 32),
+      padding: const EdgeInsets.fromLTRB(20, 24, 20, kDockClearance),
       children: [
         // User
         Container(
