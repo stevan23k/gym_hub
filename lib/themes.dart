@@ -56,7 +56,7 @@ class AppThemes {
   static final rose = _buildTriad(
     brightness: Brightness.dark,
     primarySeed: const Color(0xFF6D0008),
-    secondarySeed: const Color(0xFF45C7A),
+    secondarySeed: const Color(0xFF045C7A),
     tertiarySeed: const Color(0xFFF2CED8),
   );
   static final light = _buildTriad(

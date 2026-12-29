@@ -1,0 +1,511 @@
+{
+  "appName": "Pulse",
+  "tabInicio": "Start",
+  "tabCalendario": "Kalender",
+  "tabEstadisticas": "Statistiken",
+  "tabConfiguracion": "Einstellungen",
+  "titleCalendario": "Kalender",
+  "titleEstadisticas": "Statistiken",
+  "titleConfiguracion": "Einstellungen",
+  "version": "Version {version}",
+  "@version": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "dayLunes": "Montag",
+  "dayMartes": "Dienstag",
+  "dayMiercoles": "Mittwoch",
+  "dayJueves": "Donnerstag",
+  "dayViernes": "Freitag",
+  "daySabado": "Samstag",
+  "dayDomingo": "Sonntag",
+  "weekdayInitials": "M,D,M,D,F,S,S",
+  "daySingular": "Tag",
+  "dayPlural": "Tage",
+  "cancel": "Abbrechen",
+  "close": "Schließen",
+  "updateUpToDate": "Du hast bereits die neueste Version.",
+  "updateAvailable": "Neue Version verfügbar",
+  "updateNotes": "Neuigkeiten",
+  "updateGenericNotes": "Eine neue Version steht zum Download bereit.",
+  "updateLater": "Später",
+  "updateView": "Update ansehen",
+  "settingsSignedIn": "Angemeldet",
+  "settingsNoEmail": "Konto ohne E-Mail",
+  "settingsAccount": "Konto",
+  "settingsLogout": "Abmelden",
+  "settingsLogoutConfirmTitle": "Abmelden?",
+  "settingsLogoutConfirmBody": "Du meldest dich auf diesem Gerät ab. Deine Routine und dein Fortschritt bleiben gespeichert.",
+  "settingsLoggingOut": "Abmelden...",
+  "settingsLogoutSubtitle": "Dieses Konto auf dem Gerät verlassen",
+  "settingsPreferences": "Einstellungen",
+  "settingsLanguage": "Sprache",
+  "settingsLanguageSubtitle": "Wähle die Sprache der App",
+  "settingsAppearance": "Design",
+  "settingsAbout": "Über",
+  "settingsCheckUpdates": "Nach Updates suchen",
+  "settingsCheckUpdatesSubtitle": "Prüfen, ob eine neue Version verfügbar ist",
+  "appearanceTitle": "Design",
+  "appearanceChooseTheme": "Wähle ein Design",
+  "appearanceSubtitle": "Die Änderung gilt sofort und wird auf diesem Gerät gespeichert.",
+  "themeLight": "Hell",
+  "themeDark": "Dunkel",
+  "themeOcean": "Ozean",
+  "themeForest": "Wald",
+  "themeSunset": "Sonnenuntergang",
+  "themeLavender": "Lavendel",
+  "themeDiscord": "Discord",
+  "themeRose": "Rose",
+  "themeLove": "Love",
+  "themeMint": "Minze",
+  "themeLightDesc": "Indigo, Fuchsia und Türkis auf hellen Hintergründen.",
+  "themeDarkDesc": "Indigo, Rosa und Cyan auf dunklen Flächen.",
+  "themeOceanDesc": "Türkis, Blau und Bernstein mit frischer Note.",
+  "themeForestDesc": "Waldgrün, Himmelblau und natürliches Gold.",
+  "themeSunsetDesc": "Orange, Rosa und Violett in warmen Abendtönen.",
+  "themeLavenderDesc": "Violett, Blau und Rosa in sanften Tönen.",
+  "themeDiscordDesc": "Design inspiriert von den Discord-Farben.",
+  "themeRoseDesc": "Eine angenehme Rosé-Palette.",
+  "themeLoveDesc": "Liebe ist wie eine Rose: schön, aber zerbrechlich.",
+  "themeMintDesc": "Minze, Aquamarin und Limette mit frischer Note.",
+  "loginTitle": "Melde dich an, um fortzufahren",
+  "loginEmail": "E-Mail",
+  "loginPassword": "Passwort",
+  "loginHidePassword": "Passwort verbergen",
+  "loginShowPassword": "Passwort anzeigen",
+  "loginSubmit": "Anmelden",
+  "loginSubmitting": "Anmeldung...",
+  "loginNoAccount": "Noch kein Konto?",
+  "loginRegisterLink": "Registrieren",
+  "registerAppBar": "Konto erstellen",
+  "registerTitle": "Registrieren",
+  "registerSubtitle": "Erstelle dein Konto und starte das Training",
+  "registerConfirmPassword": "Passwort bestätigen",
+  "registerSubmit": "Konto erstellen",
+  "registerSubmitting": "Konto wird erstellt...",
+  "registerAlreadyHaveAccount": "Du hast bereits ein Konto?",
+  "registerLoginLink": "Anmelden",
+  "errorFillEmailPassword": "Gib deine E-Mail und dein Passwort ein.",
+  "errorFillAllFields": "Fülle alle Felder aus.",
+  "errorPasswordsMismatch": "Die Passwörter stimmen nicht überein.",
+  "errorShortPassword": "Das Passwort muss mindestens 6 Zeichen haben.",
+  "errorGeneric": "Ein Fehler ist aufgetreten. Versuche es erneut.",
+  "authInvalidEmail": "Die E-Mail-Adresse ist ungültig.",
+  "authEmailInUse": "Für diese E-Mail existiert bereits ein Konto.",
+  "authWeakPassword": "Das Passwort muss mindestens 6 Zeichen haben.",
+  "authUserNotFound": "Für diese E-Mail gibt es kein Konto.",
+  "authWrongPassword": "E-Mail oder Passwort falsch.",
+  "authTooManyRequests": "Zu viele Versuche. Versuche es später erneut.",
+  "authNetworkError": "Keine Verbindung. Prüfe dein Internet und versuche es erneut.",
+  "authOperationNotAllowed": "Die Anmeldung per E-Mail ist in Firebase nicht aktiviert.",
+  "mediaAndroidOnly": "Nur für Android verfügbar",
+  "mediaAndroidOnlySubtitle": "Die Musiksteuerung für andere Apps ist auf dieser Plattform nicht verfügbar.",
+  "mediaControlTitle": "Steuere deine Musik",
+  "mediaControlSubtitle": "Erlaube Benachrichtigungszugriff, um Spotify, YouTube Music und mehr zu steuern.",
+  "mediaActivate": "Aktivieren",
+  "mediaSearching": "Suche nach aktiven Sitzungen…",
+  "mediaPlaySomething": "Starte die Wiedergabe in einer anderen App, um sie hier zu steuern.",
+  "mediaNoSessionTitle": "Keine Musik läuft",
+  "mediaRefresh": "Aktualisieren",
+  "mediaPlaying": "Wiedergabe",
+  "mediaOtherApp": "Musik aus einer anderen App",
+  "mediaPrevious": "Zurück",
+  "mediaPlay": "Abspielen",
+  "mediaPause": "Pause",
+  "mediaNext": "Weiter",
+  "semanticsDay": "Tag",
+  "semanticsMusic": "Musik",
+  "mediaReadError": "Die laufende Musik konnte nicht gelesen werden.",
+  "mediaConnectError": "Verbindung zur Musik-App fehlgeschlagen.",
+  "dayCardRestToday": "Heute · Ruhe",
+  "dayCardRest": "Ruhetag",
+  "calendarToday": "Heute",
+  "calendarLoadError": "Fehler beim Laden des Kalenders: {error}",
+  "@calendarLoadError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "calendarDaysTrained": "Trainiertage",
+  "calendarAverageCompletion": "Ø Erfüllung",
+  "calendarWorkout": "Training",
+  "calendarNoActivity": "Keine Aktivität",
+  "calendarRestDayDetail": "Ruhetag.",
+  "calendarNoRoutine": "Für diesen Tag ist keine Routine hinterlegt.",
+  "calendarCompletedOf": "{completed} von {total} Übungen abgeschlossen",
+  "@calendarCompletedOf": {
+    "placeholders": {
+      "completed": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "calendarScheduledRest": "Geplanter Ruhetag.",
+  "calendarNoActivityRegistered": "Keine Aktivität erfasst.",
+  "dateMonthYearPattern": "MMMM yyyy",
+  "dateFullPattern": "EEEE, d. MMMM",
+  "dateSincePattern": "d. MMMM y",
+  "infoRestUpdateError": "Ruhetag konnte nicht aktualisiert werden: {error}",
+  "@infoRestUpdateError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "infoRoutineOf": "Routine für {day}",
+  "@infoRoutineOf": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "infoEdit": "Bearbeiten",
+  "infoDelete": "Löschen",
+  "infoExerciseUpdated": "Übung aktualisiert",
+  "infoExerciseDeleted": "Übung gelöscht",
+  "infoDeleteError": "Konnte nicht gelöscht werden: {error}",
+  "@infoDeleteError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "infoCopyTooltip": "Routine auf andere Tage übertragen",
+  "infoHoldHint": "Halte eine Übung gedrückt, um sie zu bearbeiten oder zu löschen",
+  "infoLoadRoutineError": "Fehler beim Laden der Routine: {error}",
+  "@infoLoadRoutineError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "infoReplaceTitle": "Routine ersetzen?",
+  "infoReplaceBodyOne": "{days} hat bereits eine Routine oder ist ein Ruhetag. Es wird durch die Routine von {source} ersetzt.",
+  "@infoReplaceBodyOne": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      },
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "infoReplaceBodyMany": "{days} haben bereits Routinen oder sind Ruhetage. Sie werden durch die Routine von {source} ersetzt.",
+  "@infoReplaceBodyMany": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      },
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "infoReplace": "Ersetzen",
+  "infoCopiedToOne": "Routine auf {count} Tag kopiert",
+  "@infoCopiedToOne": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "infoCopiedToMany": "Routine auf {count} Tage kopiert",
+  "@infoCopiedToMany": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "infoCopyError": "Routine konnte nicht kopiert werden: {error}",
+  "@infoCopyError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "copyRoutineTitle": "Routine auf andere Tage übertragen",
+  "copyRoutineSubtitleOne": "1 Übung aus {source} wird auf die ausgewählten Tage kopiert.",
+  "@copyRoutineSubtitleOne": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "copyRoutineSubtitleMany": "{count} Übungen aus {source} werden auf die ausgewählten Tage kopiert.",
+  "@copyRoutineSubtitleMany": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "copySelectAll": "Alle auswählen",
+  "copyClearAll": "Alle abwählen",
+  "copyNoExercises": "Keine Übungen",
+  "copyOneExercise": "1 Übung",
+  "copyManyExercises": "{count} Übungen",
+  "@copyManyExercises": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "copyPickDays": "Wähle einen oder mehrere Tage",
+  "copyToCount": "Auf {count} {daysWord} kopieren",
+  "@copyToCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "daysWord": {
+        "type": "String"
+      }
+    }
+  },
+  "restDayTitle": "Ruhetag",
+  "restDayToggleOn": "Auf dem Startbildschirm in Ruhefarbe markiert",
+  "restDayToggleOff": "Aktivieren, wenn du an diesem Tag nicht trainierst",
+  "restDayBody": "Nimm dir den Tag zum Ausruhen und Erholen für dein nächstes Training.",
+  "restDaySavedOne": "Deine gespeicherte Übung bleibt erhalten.",
+  "restDaySavedMany": "Deine {count} gespeicherten Übungen bleiben erhalten.",
+  "@restDaySavedMany": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "exerciseSetsReps": "{sets} Sätze · {reps} Wdh.",
+  "@exerciseSetsReps": {
+    "placeholders": {
+      "reps": {
+        "type": "String"
+      },
+      "sets": {
+        "type": "String"
+      }
+    }
+  },
+  "exerciseSetsDuration": "{sets} Sätze · {duration}",
+  "@exerciseSetsDuration": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      },
+      "sets": {
+        "type": "String"
+      }
+    }
+  },
+  "durationHours": "{count} Std.",
+  "@durationHours": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "durationMinutes": "{count} Min.",
+  "@durationMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "durationSeconds": "{count} Sek.",
+  "@durationSeconds": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "savedExerciseNoInstructions": "Diese Übung wurde manuell hinzugefügt und hat daher keine Kataloganleitung.",
+  "addExerciseTitle": "Übung hinzufügen",
+  "editExerciseTitle": "Übung bearbeiten",
+  "searchExercise": "Übung suchen",
+  "clearSearch": "Suche löschen",
+  "allExercises": "Alle Übungen",
+  "searchResults": "Ergebnisse",
+  "tapToChoose": "Tippe auf eine Übung zum Auswählen oder auf das Auge für die Vorschau",
+  "useCustomName": "„{name}“ verwenden",
+  "@useCustomName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "customExercise": "Eigene Übung",
+  "noExercisesFound": "Keine Übungen gefunden",
+  "tryAnotherName": "Versuche einen anderen Namen, Muskel oder ein anderes Gerät.",
+  "bodyweight": "Körpergewicht",
+  "change": "Ändern",
+  "viewDetails": "Details ansehen",
+  "repsSegment": "Wiederholungen",
+  "timeSegment": "Zeit",
+  "sets": "Sätze",
+  "minutes": "Minuten",
+  "seconds": "Sekunden",
+  "durationHint": "Dauer jedes Satzes. Du kannst Minuten, Sekunden oder beides verwenden.",
+  "saving": "Speichern...",
+  "add": "Hinzufügen",
+  "saveChanges": "Änderungen speichern",
+  "exercise": "Übung",
+  "editSearchHint": "Tippe, um eine andere Übung zu suchen und ihr Bild zu ändern",
+  "errorCompleteTimed": "Fülle Übung, Sätze und Zeit aus",
+  "errorCompleteReps": "Fülle Übung, Sätze und Wiederholungen aus",
+  "errorSaveRoutine": "Routine konnte nicht gespeichert werden: {error}",
+  "@errorSaveRoutine": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "errorSave": "Konnte nicht gespeichert werden: {error}",
+  "@errorSave": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "errorLoadExercises": "Übungen konnten nicht geladen werden: {error}",
+  "@errorLoadExercises": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "previewTooltip": "Vorschau",
+  "previewAction": "Diese Übung verwenden",
+  "previewLoadError": "Übung konnte nicht geladen werden",
+  "previewMuscles": "Trainierte Muskeln",
+  "previewHowTo": "Ausführung",
+  "previewTips": "Tipps",
+  "statsReadErrorTitle": "Deine Daten konnten nicht gelesen werden",
+  "statsReadErrorMessage": "Prüfe deine Verbindung und versuche es erneut. Deine Trainings bleiben auf diesem Gerät gespeichert.",
+  "statsRetry": "Erneut versuchen",
+  "statsEmptyTitle": "Noch keine Statistiken",
+  "statsEmptyMessage": "Schließe Übungen aus deinen Routinen ab und sieh hier deine Serie, Beständigkeit und am häufigsten trainierten Muskeln.",
+  "statsGoTrain": "Zum Training",
+  "statsCurrentStreak": "Aktuelle Serie",
+  "statsBestStreak": "Beste Serie",
+  "statsBestStreakValue": "{count} {daysWord}",
+  "@statsBestStreakValue": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "daysWord": {
+        "type": "String"
+      }
+    }
+  },
+  "statsActiveDays": "Aktive Tage",
+  "statsStreakBestPast": "Deine beste Serie war {count} {daysWord}. Starte heute eine neue.",
+  "@statsStreakBestPast": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "daysWord": {
+        "type": "String"
+      }
+    }
+  },
+  "statsStreakStart": "Schließe heute eine Übung ab, um deine Serie zu starten.",
+  "statsStreakBestNow": "Du bist auf deiner besten Serie! Weiter so.",
+  "statsStreakGood": "Gutes Tempo: {count} Tage in Folge.",
+  "@statsStreakGood": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "statsStreakStarted": "Du hast begonnen. Ein Tag mehr und die Serie wächst.",
+  "statsMetricDaysTrained": "Trainiertage",
+  "statsMetricExercisesCompleted": "Abgeschlossene Übungen",
+  "statsMetricDistinctExercises": "Verschiedene Übungen",
+  "statsMetricPerSession": "Übungen pro Einheit",
+  "statsMetricConsistency": "Beständigkeit · 28 Tage",
+  "statsMetricSessionsMonth": "Einheiten diesen Monat",
+  "statsHeatmapTitle": "Letzte 12 Wochen",
+  "statsHeatmapSubtitle": "Jede Spalte steht für eine Trainingswoche",
+  "statsLess": "Weniger",
+  "statsMore": "Mehr",
+  "statsWeekdayTitle": "Nach Wochentag",
+  "statsWeekdaySubtitle": "Erfasste Einheiten pro Tag",
+  "statsTopDay": "Dein aktivster Tag: {day}",
+  "@statsTopDay": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "statsBodyPartTitle": "Körperbereiche",
+  "statsBodyPartSubtitle": "Basierend auf deinen abgeschlossenen Übungen",
+  "statsBodyPartEmpty": "Sobald du Katalogübungen abschließt, siehst du, welche Körperbereiche du am meisten trainierst.",
+  "statsAndMoreParts": "Und {count} weitere",
+  "@statsAndMoreParts": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "statsMuscleTitle": "Meist trainierte Muskeln",
+  "statsMuscleSubtitle": "1 Punkt pro Hauptmuskel und 0,5 pro Nebenmuskel",
+  "statsMuscleEmpty": "Noch keine Muskeln erkannt. Schließe Katalogübungen ab, um sie hier zu sehen.",
+  "statsExercisesTitle": "Häufigste Übungen",
+  "statsExercisesSubtitle": "Die du am häufigsten abgeschlossen hast",
+  "statsExercisesEmpty": "Noch keine Übungen in deinem Verlauf erkannt.",
+  "statsFooterNoHistory": "Noch kein Verlauf · {count} Übungen abgeschlossen",
+  "@statsFooterNoHistory": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "statsFooterSince": "Seit {date} · {count} Übungen abgeschlossen",
+  "@statsFooterSince": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "routeUnavailable": "Seite nicht verfügbar",
+  "routeUnavailableBody": "Diese Seite konnte nicht geöffnet werden.",
+  "routeBackHome": "Zurück zum Start"
+}

@@ -1,3 +1,7 @@
+## [1.4.0+9] - 2026-12-29
+### Agregado
+- Se incorporan catálogos de traducción para español, inglés y alemán.
+
 ## [1.3.2+8] - 2026-12-29
 ### Cambiado
 - La app ahora se llama Pulse en el título, la pantalla de inicio de sesión, los ajustes y el nombre instalado en Android, iOS, macOS, Linux, Windows y web.

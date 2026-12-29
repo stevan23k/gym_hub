@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:gym_hub/ruta/app_transitions.dart';
-import 'package:gym_hub/widgets/DayCards.dart';
+import 'package:gym_hub/widgets/day_cards.dart';
 
 void main() {
   testWidgets('container transform expands from source widget and pops back', (

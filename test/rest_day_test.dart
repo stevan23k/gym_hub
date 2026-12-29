@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gym_hub/models/day.dart';
 import 'package:gym_hub/models/day_progress.dart';
-import 'package:gym_hub/widgets/DayCards.dart';
+import 'package:gym_hub/widgets/day_cards.dart';
 
 void main() {
   group('DayRoutine rest day model', () {
