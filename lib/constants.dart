@@ -1,4 +1,4 @@
-const Version = 'Versión 1.2.0';
+const Version = 'Versión 1.3.0';
 
 /// Espacio inferior libre para que el contenido pase por detrás del dock
 /// flotante sin quedar tapado al llegar al final del scroll.

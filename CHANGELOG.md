@@ -1,3 +1,8 @@
+## [1.3.0+6] - 2026-12-29
+### Agregado
+- Aviso dentro de la app cuando hay una nueva versión disponible, con un resumen de novedades y acceso a la descarga.
+- Opción en Ajustes para buscar actualizaciones manualmente.
+
 ## [1.2.0+5] - 2026-12-29
 ### Agregado
 - Los días de descanso se muestran con un color distinto en el calendario.

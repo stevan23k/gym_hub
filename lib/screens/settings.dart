@@ -4,7 +4,9 @@ import 'package:gym_hub/constants.dart';
 import 'package:gym_hub/ruta/app_transitions.dart';
 import 'package:gym_hub/ruta/rutas.dart';
 import 'package:gym_hub/services/auth_service.dart';
+import 'package:gym_hub/services/update_service.dart';
 import 'package:gym_hub/themes.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -15,6 +17,7 @@ class SettingsScreen extends StatefulWidget {
 
 class _SettingsScreenState extends State<SettingsScreen> {
   bool _cerrando = false;
+  bool _buscandoActualizacion = false;
 
   Future<void> _cerrarSesion() async {
     final scheme = Theme.of(context).colorScheme;
@@ -53,6 +56,132 @@ class _SettingsScreenState extends State<SettingsScreen> {
     } finally {
       if (mounted) setState(() => _cerrando = false);
     }
+  }
+
+  Future<void> _buscarActualizacion() async {
+    setState(() => _buscandoActualizacion = true);
+    try {
+      final update = await UpdateService.checkForUpdate();
+      if (!mounted) return;
+      if (update == null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Ya tienes la última versión.')),
+        );
+        return;
+      }
+      await _mostrarDialogoActualizacion(update);
+    } finally {
+      if (mounted) setState(() => _buscandoActualizacion = false);
+    }
+  }
+
+  Future<void> _mostrarDialogoActualizacion(UpdateInfo update) async {
+    final scheme = Theme.of(context).colorScheme;
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(24),
+          ),
+          titlePadding: const EdgeInsets.fromLTRB(24, 24, 24, 0),
+          contentPadding: const EdgeInsets.fromLTRB(24, 16, 24, 0),
+          actionsPadding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+          title: Column(
+            children: [
+              Container(
+                width: 56,
+                height: 56,
+                decoration: BoxDecoration(
+                  color: scheme.primaryContainer,
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  Icons.system_update_rounded,
+                  color: scheme.onPrimaryContainer,
+                  size: 30,
+                ),
+              ),
+              const SizedBox(height: 14),
+              const Text(
+                'Nueva versión disponible',
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 6),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
+                decoration: BoxDecoration(
+                  color: scheme.secondaryContainer,
+                  borderRadius: BorderRadius.circular(999),
+                ),
+                child: Text(
+                  update.latestVersion,
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    color: scheme.onSecondaryContainer,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          content: ConstrainedBox(
+            constraints: const BoxConstraints(maxHeight: 320),
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    'Novedades',
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      color: scheme.onSurfaceVariant,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Container(
+                    padding: const EdgeInsets.all(14),
+                    decoration: BoxDecoration(
+                      color: scheme.surfaceContainerHighest,
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: Text(
+                      update.notes.isEmpty
+                          ? 'Hay una nueva versión lista para descargar.'
+                          : update.notes,
+                      style: TextStyle(
+                        fontSize: 14,
+                        height: 1.45,
+                        color: scheme.onSurface,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              child: const Text('Más tarde'),
+            ),
+            FilledButton.icon(
+              onPressed: () async {
+                final uri = Uri.parse(update.url);
+                await launchUrl(uri, mode: LaunchMode.externalApplication);
+              },
+              icon: const Icon(Icons.open_in_new_rounded, size: 18),
+              label: const Text('Ver actualización'),
+            ),
+          ],
+        );
+      },
+    );
   }
 
   @override
@@ -150,6 +279,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
         // Acerca de
         const SizedBox(height: 24),
         _SectionTitle('Acerca de'),
+        const SizedBox(height: 10),
+        _AjusteTile(
+          icon: LucideIcons.download,
+          title: 'Buscar actualizaciones',
+          subtitle: 'Comprueba si hay una nueva versión disponible',
+          onTap: _buscandoActualizacion ? null : _buscarActualizacion,
+        ),
         const SizedBox(height: 10),
         const _AjusteTile(
           icon: LucideIcons.info,
