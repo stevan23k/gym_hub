@@ -1,3 +1,7 @@
+## [1.1.1+4] - 2026-12-29
+### Corregido
+- La racha no se rompe cuando un día configurado como descanso no tiene ejercicios completados.
+
 ## [1.1.0+3] - 2026-12-29
 ### Agregado
 - Soporte de base de datos local en la versión web, para que la app pueda guardar y leer datos en el navegador.

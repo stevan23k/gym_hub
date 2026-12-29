@@ -324,6 +324,17 @@ class LocalDatabase {
     };
   }
 
+  /// Nombres de días configurados como descanso (ej. "Domingo").
+  static Future<Set<String>> restDayNames(String uid) async {
+    final filas = await (await database).query(
+      'routines',
+      columns: ['day'],
+      where: 'uid = ? AND is_rest = 1',
+      whereArgs: [uid],
+    );
+    return {for (final fila in filas) fila['day'] as String};
+  }
+
   static Future<List<PendingRoutine>> pendingRoutines(String uid) async {
     final filas = await (await database).query(
       'routines',
