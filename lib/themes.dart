@@ -13,7 +13,8 @@ enum AppThemeOption {
   lavender,
   discord,
   rose,
-  love;
+  love,
+  mint;
 
   String get label => switch (this) {
     AppThemeOption.light => 'Claro',
@@ -25,6 +26,7 @@ enum AppThemeOption {
     AppThemeOption.discord => 'Discord',
     AppThemeOption.rose => 'Rose',
     AppThemeOption.love => 'Love',
+    AppThemeOption.mint => 'Menta',
   };
 
   String get description => switch (this) {
@@ -39,6 +41,7 @@ enum AppThemeOption {
     AppThemeOption.rose => 'Paleta de color rosa, agradable.',
     AppThemeOption.love =>
       'El amor es como una rosa: hermoso, pero a la vez frágil.',
+    AppThemeOption.mint => 'Menta, aguamarina y lima con aire fresco.',
   };
 }
 
@@ -105,6 +108,13 @@ class AppThemes {
     tertiarySeed: const Color(0xFF1e2124),
   );
 
+  static final mint = _buildTriad(
+    brightness: Brightness.light,
+    primarySeed: const Color(0xFF00897B),
+    secondarySeed: const Color(0xFF26A69A),
+    tertiarySeed: const Color(0xFF7CB342),
+  );
+
   static ThemeData of(AppThemeOption option) => switch (option) {
     AppThemeOption.light => light,
     AppThemeOption.dark => dark,
@@ -115,6 +125,7 @@ class AppThemes {
     AppThemeOption.discord => discord,
     AppThemeOption.rose => rose,
     AppThemeOption.love => love,
+    AppThemeOption.mint => mint,
   };
 
   /// Combina tres paletas derivadas de semillas distintas para ampliar la

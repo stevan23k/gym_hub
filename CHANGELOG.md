@@ -1,3 +1,7 @@
+## [1.3.1+7] - 2026-12-29
+### Agregado
+- Nueva paleta de colores "Menta".
+
 ## [1.3.0+6] - 2026-12-29
 ### Agregado
 - Aviso dentro de la app cuando hay una nueva versión disponible, con un resumen de novedades y acceso a la descarga.
