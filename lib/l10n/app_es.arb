@@ -1,0 +1,511 @@
+{
+  "appName": "Pulse",
+  "tabInicio": "Inicio",
+  "tabCalendario": "Calendario",
+  "tabEstadisticas": "Estadísticas",
+  "tabConfiguracion": "Configuración",
+  "titleCalendario": "Calendario",
+  "titleEstadisticas": "Estadísticas",
+  "titleConfiguracion": "Configuración",
+  "version": "Versión {version}",
+  "@version": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "dayLunes": "Lunes",
+  "dayMartes": "Martes",
+  "dayMiercoles": "Miércoles",
+  "dayJueves": "Jueves",
+  "dayViernes": "Viernes",
+  "daySabado": "Sábado",
+  "dayDomingo": "Domingo",
+  "weekdayInitials": "L,M,M,J,V,S,D",
+  "daySingular": "día",
+  "dayPlural": "días",
+  "cancel": "Cancelar",
+  "close": "Cerrar",
+  "updateUpToDate": "Ya tienes la última versión.",
+  "updateAvailable": "Nueva versión disponible",
+  "updateNotes": "Novedades",
+  "updateGenericNotes": "Hay una nueva versión lista para descargar.",
+  "updateLater": "Más tarde",
+  "updateView": "Ver actualización",
+  "settingsSignedIn": "Sesión iniciada",
+  "settingsNoEmail": "Cuenta sin correo",
+  "settingsAccount": "Cuenta",
+  "settingsLogout": "Cerrar sesión",
+  "settingsLogoutConfirmTitle": "¿Cerrar sesión?",
+  "settingsLogoutConfirmBody": "Vas a salir de tu cuenta en este dispositivo. Tu rutina y tu progreso quedan guardados.",
+  "settingsLoggingOut": "Cerrando sesión...",
+  "settingsLogoutSubtitle": "Salir de esta cuenta en el dispositivo",
+  "settingsPreferences": "Preferencias",
+  "settingsLanguage": "Idioma",
+  "settingsLanguageSubtitle": "Elegí el idioma de la app",
+  "settingsAppearance": "Aspecto",
+  "settingsAbout": "Acerca de",
+  "settingsCheckUpdates": "Buscar actualizaciones",
+  "settingsCheckUpdatesSubtitle": "Comprueba si hay una nueva versión disponible",
+  "appearanceTitle": "Aspecto",
+  "appearanceChooseTheme": "Elegí un tema",
+  "appearanceSubtitle": "El cambio se aplica al instante y se guarda en este dispositivo.",
+  "themeLight": "Claro",
+  "themeDark": "Oscuro",
+  "themeOcean": "Océano",
+  "themeForest": "Bosque",
+  "themeSunset": "Atardecer",
+  "themeLavender": "Lavanda",
+  "themeDiscord": "Discord",
+  "themeRose": "Rose",
+  "themeLove": "Love",
+  "themeMint": "Menta",
+  "themeLightDesc": "Índigo, fucsia y turquesa sobre fondos claros.",
+  "themeDarkDesc": "Índigo, rosa y cian con superficies profundas.",
+  "themeOceanDesc": "Turquesa, azul y ámbar con aire fresco.",
+  "themeForestDesc": "Verde bosque, azul cielo y dorado natural.",
+  "themeSunsetDesc": "Naranja, rosa y violeta con calidez de atardecer.",
+  "themeLavenderDesc": "Violeta, azul y rosa en tonos suaves.",
+  "themeDiscordDesc": "Tema inspirado en los colores de Discord.",
+  "themeRoseDesc": "Paleta de color rosa, agradable.",
+  "themeLoveDesc": "El amor es como una rosa: hermoso, pero a la vez frágil.",
+  "themeMintDesc": "Menta, aguamarina y lima con aire fresco.",
+  "loginTitle": "Inicia sesión para continuar",
+  "loginEmail": "Correo electrónico",
+  "loginPassword": "Contraseña",
+  "loginHidePassword": "Ocultar contraseña",
+  "loginShowPassword": "Ver contraseña",
+  "loginSubmit": "Iniciar sesión",
+  "loginSubmitting": "Iniciando sesión...",
+  "loginNoAccount": "¿No tienes cuenta?",
+  "loginRegisterLink": "Regístrate",
+  "registerAppBar": "Crear cuenta",
+  "registerTitle": "Regístrate",
+  "registerSubtitle": "Crea tu cuenta para empezar a entrenar",
+  "registerConfirmPassword": "Confirmar contraseña",
+  "registerSubmit": "Crear cuenta",
+  "registerSubmitting": "Creando cuenta...",
+  "registerAlreadyHaveAccount": "¿Ya tienes cuenta?",
+  "registerLoginLink": "Inicia sesión",
+  "errorFillEmailPassword": "Ingresa tu correo y contraseña.",
+  "errorFillAllFields": "Completa todos los campos.",
+  "errorPasswordsMismatch": "Las contraseñas no coinciden.",
+  "errorShortPassword": "La contraseña debe tener al menos 6 caracteres.",
+  "errorGeneric": "Ocurrió un error. Intenta de nuevo.",
+  "authInvalidEmail": "El correo electrónico no es válido.",
+  "authEmailInUse": "Ya existe una cuenta con este correo.",
+  "authWeakPassword": "La contraseña debe tener al menos 6 caracteres.",
+  "authUserNotFound": "No existe una cuenta con este correo.",
+  "authWrongPassword": "Correo o contraseña incorrectos.",
+  "authTooManyRequests": "Demasiados intentos. Intenta de nuevo más tarde.",
+  "authNetworkError": "Sin conexión. Revisa tu internet e intenta de nuevo.",
+  "authOperationNotAllowed": "El acceso con correo no está habilitado en Firebase.",
+  "mediaAndroidOnly": "Solo disponible en Android",
+  "mediaAndroidOnlySubtitle": "El control de música de otras apps no está disponible en esta plataforma.",
+  "mediaControlTitle": "Controla tu música",
+  "mediaControlSubtitle": "Permite el acceso a notificaciones para controlar Spotify, YouTube Music y más.",
+  "mediaActivate": "Activar",
+  "mediaSearching": "Buscando sesiones activas…",
+  "mediaPlaySomething": "Reproduce algo en otra app para controlarlo aquí.",
+  "mediaNoSessionTitle": "Sin música en reproducción",
+  "mediaRefresh": "Actualizar",
+  "mediaPlaying": "Reproduciendo",
+  "mediaOtherApp": "Música de otra app",
+  "mediaPrevious": "Anterior",
+  "mediaPlay": "Reproducir",
+  "mediaPause": "Pausar",
+  "mediaNext": "Siguiente",
+  "semanticsDay": "Día",
+  "semanticsMusic": "Música",
+  "mediaReadError": "No se pudo leer la música en reproducción.",
+  "mediaConnectError": "No se pudo conectar con la app de música.",
+  "dayCardRestToday": "Hoy · Descanso",
+  "dayCardRest": "Día de descanso",
+  "calendarToday": "Hoy",
+  "calendarLoadError": "Error al cargar el calendario: {error}",
+  "@calendarLoadError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "calendarDaysTrained": "días entrenados",
+  "calendarAverageCompletion": "cumplimiento promedio",
+  "calendarWorkout": "Entrenamiento",
+  "calendarNoActivity": "Sin actividad",
+  "calendarRestDayDetail": "Día de descanso.",
+  "calendarNoRoutine": "No hay rutina cargada para este día.",
+  "calendarCompletedOf": "{completed} de {total} ejercicios completados",
+  "@calendarCompletedOf": {
+    "placeholders": {
+      "completed": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "calendarScheduledRest": "Descanso programado.",
+  "calendarNoActivityRegistered": "Sin actividad registrada.",
+  "dateMonthYearPattern": "MMMM yyyy",
+  "dateFullPattern": "EEEE d 'de' MMMM",
+  "dateSincePattern": "d 'de' MMMM 'de' y",
+  "infoRestUpdateError": "No se pudo actualizar el descanso: {error}",
+  "@infoRestUpdateError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "infoRoutineOf": "Rutina del {day}",
+  "@infoRoutineOf": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "infoEdit": "Editar",
+  "infoDelete": "Eliminar",
+  "infoExerciseUpdated": "Ejercicio actualizado",
+  "infoExerciseDeleted": "Ejercicio eliminado",
+  "infoDeleteError": "No se pudo eliminar: {error}",
+  "@infoDeleteError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "infoCopyTooltip": "Enviar rutina a otros días",
+  "infoHoldHint": "Mantén presionado un ejercicio para editarlo o eliminarlo",
+  "infoLoadRoutineError": "Error al cargar la rutina: {error}",
+  "@infoLoadRoutineError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "infoReplaceTitle": "¿Reemplazar rutina?",
+  "infoReplaceBodyOne": "{days} ya tiene una rutina o es día de descanso. Se reemplazará con la rutina de {source}.",
+  "@infoReplaceBodyOne": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      },
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "infoReplaceBodyMany": "{days} ya tienen rutina o son días de descanso. Se reemplazarán con la rutina de {source}.",
+  "@infoReplaceBodyMany": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      },
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "infoReplace": "Reemplazar",
+  "infoCopiedToOne": "Rutina copiada a {count} día",
+  "@infoCopiedToOne": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "infoCopiedToMany": "Rutina copiada a {count} días",
+  "@infoCopiedToMany": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "infoCopyError": "No se pudo copiar la rutina: {error}",
+  "@infoCopyError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "copyRoutineTitle": "Enviar rutina a otros días",
+  "copyRoutineSubtitleOne": "Se copiará 1 ejercicio de {source} en los días seleccionados.",
+  "@copyRoutineSubtitleOne": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "copyRoutineSubtitleMany": "Se copiarán {count} ejercicios de {source} en los días seleccionados.",
+  "@copyRoutineSubtitleMany": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "copySelectAll": "Seleccionar todos",
+  "copyClearAll": "Quitar todos",
+  "copyNoExercises": "Sin ejercicios",
+  "copyOneExercise": "1 ejercicio",
+  "copyManyExercises": "{count} ejercicios",
+  "@copyManyExercises": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "copyPickDays": "Selecciona uno o más días",
+  "copyToCount": "Copiar a {count} {daysWord}",
+  "@copyToCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "daysWord": {
+        "type": "String"
+      }
+    }
+  },
+  "restDayTitle": "Día de descanso",
+  "restDayToggleOn": "Marcado con el color de descanso en el inicio",
+  "restDayToggleOff": "Activa si este día no entrenas",
+  "restDayBody": "Tómate el día para descansar y recuperar fuerzas para tu próximo entrenamiento.",
+  "restDaySavedOne": "Tu ejercicio guardado sigue intacto.",
+  "restDaySavedMany": "Tus {count} ejercicios guardados siguen intactos.",
+  "@restDaySavedMany": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "exerciseSetsReps": "{sets} series · {reps} reps",
+  "@exerciseSetsReps": {
+    "placeholders": {
+      "reps": {
+        "type": "String"
+      },
+      "sets": {
+        "type": "String"
+      }
+    }
+  },
+  "exerciseSetsDuration": "{sets} series · {duration}",
+  "@exerciseSetsDuration": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      },
+      "sets": {
+        "type": "String"
+      }
+    }
+  },
+  "durationHours": "{count} h",
+  "@durationHours": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "durationMinutes": "{count} min",
+  "@durationMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "durationSeconds": "{count} s",
+  "@durationSeconds": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "savedExerciseNoInstructions": "Este ejercicio se agregó manualmente, por eso no tiene instrucciones del catálogo.",
+  "addExerciseTitle": "Agregar ejercicio",
+  "editExerciseTitle": "Editar ejercicio",
+  "searchExercise": "Buscar ejercicio",
+  "clearSearch": "Limpiar búsqueda",
+  "allExercises": "Todos los ejercicios",
+  "searchResults": "Resultados",
+  "tapToChoose": "Tocá un ejercicio para elegirlo o el ojo para ver su detalle",
+  "useCustomName": "Usar «{name}»",
+  "@useCustomName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "customExercise": "Ejercicio personalizado",
+  "noExercisesFound": "No encontramos ejercicios",
+  "tryAnotherName": "Probá con otro nombre, músculo o equipo.",
+  "bodyweight": "Peso corporal",
+  "change": "Cambiar",
+  "viewDetails": "Ver detalles",
+  "repsSegment": "Repeticiones",
+  "timeSegment": "Tiempo",
+  "sets": "Series",
+  "minutes": "Minutos",
+  "seconds": "Segundos",
+  "durationHint": "Duración de cada serie. Podés usar minutos, segundos o ambos.",
+  "saving": "Guardando...",
+  "add": "Agregar",
+  "saveChanges": "Guardar cambios",
+  "exercise": "Ejercicio",
+  "editSearchHint": "Escribí para buscar otro ejercicio y cambiar su imagen",
+  "errorCompleteTimed": "Completa el ejercicio, las series y el tiempo",
+  "errorCompleteReps": "Completa el ejercicio, las series y las repeticiones",
+  "errorSaveRoutine": "No se pudo guardar la rutina: {error}",
+  "@errorSaveRoutine": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "errorSave": "No se pudo guardar: {error}",
+  "@errorSave": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "errorLoadExercises": "No se pudieron cargar los ejercicios: {error}",
+  "@errorLoadExercises": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "previewTooltip": "Vista previa",
+  "previewAction": "Usar este ejercicio",
+  "previewLoadError": "No se pudo cargar el ejercicio",
+  "previewMuscles": "Músculos trabajados",
+  "previewHowTo": "Cómo hacerlo",
+  "previewTips": "Consejos",
+  "statsReadErrorTitle": "No pudimos leer tus datos",
+  "statsReadErrorMessage": "Revisá tu conexión e intentá de nuevo. Tus entrenamientos siguen guardados en este dispositivo.",
+  "statsRetry": "Reintentar",
+  "statsEmptyTitle": "Todavía no hay estadísticas",
+  "statsEmptyMessage": "Completá ejercicios desde tus rutinas y acá vas a ver tu racha, tu constancia y los músculos que más trabajás.",
+  "statsGoTrain": "Ir a entrenar",
+  "statsCurrentStreak": "Racha actual",
+  "statsBestStreak": "Mejor racha",
+  "statsBestStreakValue": "{count} {daysWord}",
+  "@statsBestStreakValue": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "daysWord": {
+        "type": "String"
+      }
+    }
+  },
+  "statsActiveDays": "Días activos",
+  "statsStreakBestPast": "Tu mejor racha fue de {count} {daysWord}. Empezá hoy una nueva.",
+  "@statsStreakBestPast": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "daysWord": {
+        "type": "String"
+      }
+    }
+  },
+  "statsStreakStart": "Completá un ejercicio hoy para empezar tu racha.",
+  "statsStreakBestNow": "¡Estás en tu mejor racha! Seguí así.",
+  "statsStreakGood": "Buen ritmo: llevás {count} días seguidos.",
+  "@statsStreakGood": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "statsStreakStarted": "Ya arrancaste. Un día más y la racha crece.",
+  "statsMetricDaysTrained": "Días entrenados",
+  "statsMetricExercisesCompleted": "Ejercicios completados",
+  "statsMetricDistinctExercises": "Ejercicios distintos",
+  "statsMetricPerSession": "Ejercicios por sesión",
+  "statsMetricConsistency": "Constancia · 28 días",
+  "statsMetricSessionsMonth": "Sesiones este mes",
+  "statsHeatmapTitle": "Últimas 12 semanas",
+  "statsHeatmapSubtitle": "Cada columna es una semana de entrenamiento",
+  "statsLess": "Menos",
+  "statsMore": "Más",
+  "statsWeekdayTitle": "Por día de la semana",
+  "statsWeekdaySubtitle": "Sesiones registradas en cada día",
+  "statsTopDay": "Tu día más activo: {day}",
+  "@statsTopDay": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "statsBodyPartTitle": "Partes del cuerpo",
+  "statsBodyPartSubtitle": "Según los ejercicios que completaste",
+  "statsBodyPartEmpty": "Cuando completes ejercicios del catálogo vas a ver qué partes del cuerpo trabajás más.",
+  "statsAndMoreParts": "Y {count} partes más",
+  "@statsAndMoreParts": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "statsMuscleTitle": "Músculos más trabajados",
+  "statsMuscleSubtitle": "1 punto por músculo principal y 0.5 por secundario",
+  "statsMuscleEmpty": "Todavía no hay músculos identificados. Completá ejercicios del catálogo para verlos acá.",
+  "statsExercisesTitle": "Ejercicios más repetidos",
+  "statsExercisesSubtitle": "Los que más veces completaste",
+  "statsExercisesEmpty": "Todavía no hay ejercicios identificados en tu historial.",
+  "statsFooterNoHistory": "Sin historial todavía · {count} ejercicios completados",
+  "@statsFooterNoHistory": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "statsFooterSince": "Desde el {date} · {count} ejercicios completados",
+  "@statsFooterSince": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "routeUnavailable": "Ruta no disponible",
+  "routeUnavailableBody": "No pudimos abrir esta pantalla.",
+  "routeBackHome": "Volver al inicio"
+}

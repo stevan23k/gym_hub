@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gym_hub/themes.dart';
-import 'package:gym_hub/widgets/navBar.dart';
+import 'package:gym_hub/widgets/nav_bar.dart';
 
 void main() {
   testWidgets('el dock entra en una pantalla angosta y navega al tocar', (

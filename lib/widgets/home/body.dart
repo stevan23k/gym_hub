@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import '../../widgets/DayCards.dart';
+import '../../widgets/day_cards.dart';
 import '../day_banner.dart';
 
 import 'package:flutter/material.dart';

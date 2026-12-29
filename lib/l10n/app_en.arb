@@ -1,0 +1,511 @@
+{
+  "appName": "Pulse",
+  "tabInicio": "Home",
+  "tabCalendario": "Calendar",
+  "tabEstadisticas": "Stats",
+  "tabConfiguracion": "Settings",
+  "titleCalendario": "Calendar",
+  "titleEstadisticas": "Stats",
+  "titleConfiguracion": "Settings",
+  "version": "Version {version}",
+  "@version": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "dayLunes": "Monday",
+  "dayMartes": "Tuesday",
+  "dayMiercoles": "Wednesday",
+  "dayJueves": "Thursday",
+  "dayViernes": "Friday",
+  "daySabado": "Saturday",
+  "dayDomingo": "Sunday",
+  "weekdayInitials": "M,T,W,T,F,S,S",
+  "daySingular": "day",
+  "dayPlural": "days",
+  "cancel": "Cancel",
+  "close": "Close",
+  "updateUpToDate": "You are already on the latest version.",
+  "updateAvailable": "New version available",
+  "updateNotes": "What's new",
+  "updateGenericNotes": "A new version is ready to download.",
+  "updateLater": "Later",
+  "updateView": "View update",
+  "settingsSignedIn": "Signed in",
+  "settingsNoEmail": "Account without email",
+  "settingsAccount": "Account",
+  "settingsLogout": "Sign out",
+  "settingsLogoutConfirmTitle": "Sign out?",
+  "settingsLogoutConfirmBody": "You will sign out of your account on this device. Your routine and progress stay saved.",
+  "settingsLoggingOut": "Signing out...",
+  "settingsLogoutSubtitle": "Sign out of this account on the device",
+  "settingsPreferences": "Preferences",
+  "settingsLanguage": "Language",
+  "settingsLanguageSubtitle": "Choose the app language",
+  "settingsAppearance": "Appearance",
+  "settingsAbout": "About",
+  "settingsCheckUpdates": "Check for updates",
+  "settingsCheckUpdatesSubtitle": "Check whether a new version is available",
+  "appearanceTitle": "Appearance",
+  "appearanceChooseTheme": "Choose a theme",
+  "appearanceSubtitle": "The change applies instantly and is saved on this device.",
+  "themeLight": "Light",
+  "themeDark": "Dark",
+  "themeOcean": "Ocean",
+  "themeForest": "Forest",
+  "themeSunset": "Sunset",
+  "themeLavender": "Lavender",
+  "themeDiscord": "Discord",
+  "themeRose": "Rose",
+  "themeLove": "Love",
+  "themeMint": "Mint",
+  "themeLightDesc": "Indigo, fuchsia and turquoise on light backgrounds.",
+  "themeDarkDesc": "Indigo, pink and cyan on deep surfaces.",
+  "themeOceanDesc": "Turquoise, blue and amber with a fresh feel.",
+  "themeForestDesc": "Forest green, sky blue and natural gold.",
+  "themeSunsetDesc": "Orange, pink and violet with sunset warmth.",
+  "themeLavenderDesc": "Violet, blue and pink in soft tones.",
+  "themeDiscordDesc": "Theme inspired by Discord colors.",
+  "themeRoseDesc": "A pleasant rose color palette.",
+  "themeLoveDesc": "Love is like a rose: beautiful, yet fragile.",
+  "themeMintDesc": "Mint, aquamarine and lime with a fresh feel.",
+  "loginTitle": "Sign in to continue",
+  "loginEmail": "Email",
+  "loginPassword": "Password",
+  "loginHidePassword": "Hide password",
+  "loginShowPassword": "Show password",
+  "loginSubmit": "Sign in",
+  "loginSubmitting": "Signing in...",
+  "loginNoAccount": "Don't have an account?",
+  "loginRegisterLink": "Sign up",
+  "registerAppBar": "Create account",
+  "registerTitle": "Sign up",
+  "registerSubtitle": "Create your account to start training",
+  "registerConfirmPassword": "Confirm password",
+  "registerSubmit": "Create account",
+  "registerSubmitting": "Creating account...",
+  "registerAlreadyHaveAccount": "Already have an account?",
+  "registerLoginLink": "Sign in",
+  "errorFillEmailPassword": "Enter your email and password.",
+  "errorFillAllFields": "Fill in all fields.",
+  "errorPasswordsMismatch": "Passwords do not match.",
+  "errorShortPassword": "Password must be at least 6 characters.",
+  "errorGeneric": "Something went wrong. Try again.",
+  "authInvalidEmail": "The email address is not valid.",
+  "authEmailInUse": "An account already exists with this email.",
+  "authWeakPassword": "Password must be at least 6 characters.",
+  "authUserNotFound": "No account exists with this email.",
+  "authWrongPassword": "Incorrect email or password.",
+  "authTooManyRequests": "Too many attempts. Try again later.",
+  "authNetworkError": "No connection. Check your internet and try again.",
+  "authOperationNotAllowed": "Email sign-in is not enabled in Firebase.",
+  "mediaAndroidOnly": "Android only",
+  "mediaAndroidOnlySubtitle": "Music control for other apps is not available on this platform.",
+  "mediaControlTitle": "Control your music",
+  "mediaControlSubtitle": "Allow notification access to control Spotify, YouTube Music and more.",
+  "mediaActivate": "Enable",
+  "mediaSearching": "Looking for active sessions…",
+  "mediaPlaySomething": "Play something in another app to control it here.",
+  "mediaNoSessionTitle": "No music playing",
+  "mediaRefresh": "Refresh",
+  "mediaPlaying": "Now playing",
+  "mediaOtherApp": "Music from another app",
+  "mediaPrevious": "Previous",
+  "mediaPlay": "Play",
+  "mediaPause": "Pause",
+  "mediaNext": "Next",
+  "semanticsDay": "Day",
+  "semanticsMusic": "Music",
+  "mediaReadError": "Could not read the playing music.",
+  "mediaConnectError": "Could not connect to the music app.",
+  "dayCardRestToday": "Today · Rest",
+  "dayCardRest": "Rest day",
+  "calendarToday": "Today",
+  "calendarLoadError": "Error loading calendar: {error}",
+  "@calendarLoadError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "calendarDaysTrained": "days trained",
+  "calendarAverageCompletion": "average completion",
+  "calendarWorkout": "Workout",
+  "calendarNoActivity": "No activity",
+  "calendarRestDayDetail": "Rest day.",
+  "calendarNoRoutine": "No routine set for this day.",
+  "calendarCompletedOf": "{completed} of {total} exercises completed",
+  "@calendarCompletedOf": {
+    "placeholders": {
+      "completed": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "calendarScheduledRest": "Scheduled rest.",
+  "calendarNoActivityRegistered": "No activity recorded.",
+  "dateMonthYearPattern": "MMMM yyyy",
+  "dateFullPattern": "EEEE, MMMM d",
+  "dateSincePattern": "MMMM d, y",
+  "infoRestUpdateError": "Could not update rest day: {error}",
+  "@infoRestUpdateError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "infoRoutineOf": "{day} routine",
+  "@infoRoutineOf": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "infoEdit": "Edit",
+  "infoDelete": "Delete",
+  "infoExerciseUpdated": "Exercise updated",
+  "infoExerciseDeleted": "Exercise deleted",
+  "infoDeleteError": "Could not delete: {error}",
+  "@infoDeleteError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "infoCopyTooltip": "Copy routine to other days",
+  "infoHoldHint": "Long-press an exercise to edit or delete it",
+  "infoLoadRoutineError": "Error loading routine: {error}",
+  "@infoLoadRoutineError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "infoReplaceTitle": "Replace routine?",
+  "infoReplaceBodyOne": "{days} already has a routine or is a rest day. It will be replaced with the routine from {source}.",
+  "@infoReplaceBodyOne": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      },
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "infoReplaceBodyMany": "{days} already have routines or are rest days. They will be replaced with the routine from {source}.",
+  "@infoReplaceBodyMany": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      },
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "infoReplace": "Replace",
+  "infoCopiedToOne": "Routine copied to {count} day",
+  "@infoCopiedToOne": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "infoCopiedToMany": "Routine copied to {count} days",
+  "@infoCopiedToMany": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "infoCopyError": "Could not copy the routine: {error}",
+  "@infoCopyError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "copyRoutineTitle": "Copy routine to other days",
+  "copyRoutineSubtitleOne": "1 exercise from {source} will be copied to the selected days.",
+  "@copyRoutineSubtitleOne": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "copyRoutineSubtitleMany": "{count} exercises from {source} will be copied to the selected days.",
+  "@copyRoutineSubtitleMany": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "copySelectAll": "Select all",
+  "copyClearAll": "Clear all",
+  "copyNoExercises": "No exercises",
+  "copyOneExercise": "1 exercise",
+  "copyManyExercises": "{count} exercises",
+  "@copyManyExercises": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "copyPickDays": "Select one or more days",
+  "copyToCount": "Copy to {count} {daysWord}",
+  "@copyToCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "daysWord": {
+        "type": "String"
+      }
+    }
+  },
+  "restDayTitle": "Rest day",
+  "restDayToggleOn": "Highlighted in rest color on Home",
+  "restDayToggleOff": "Turn on if you do not train on this day",
+  "restDayBody": "Take the day to rest and recover for your next workout.",
+  "restDaySavedOne": "Your saved exercise is still intact.",
+  "restDaySavedMany": "Your {count} saved exercises are still intact.",
+  "@restDaySavedMany": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "exerciseSetsReps": "{sets} sets · {reps} reps",
+  "@exerciseSetsReps": {
+    "placeholders": {
+      "reps": {
+        "type": "String"
+      },
+      "sets": {
+        "type": "String"
+      }
+    }
+  },
+  "exerciseSetsDuration": "{sets} sets · {duration}",
+  "@exerciseSetsDuration": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      },
+      "sets": {
+        "type": "String"
+      }
+    }
+  },
+  "durationHours": "{count} h",
+  "@durationHours": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "durationMinutes": "{count} min",
+  "@durationMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "durationSeconds": "{count} s",
+  "@durationSeconds": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "savedExerciseNoInstructions": "This exercise was added manually, so it has no catalog instructions.",
+  "addExerciseTitle": "Add exercise",
+  "editExerciseTitle": "Edit exercise",
+  "searchExercise": "Search exercise",
+  "clearSearch": "Clear search",
+  "allExercises": "All exercises",
+  "searchResults": "Results",
+  "tapToChoose": "Tap an exercise to choose it, or the eye icon to preview it",
+  "useCustomName": "Use \"{name}\"",
+  "@useCustomName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "customExercise": "Custom exercise",
+  "noExercisesFound": "No exercises found",
+  "tryAnotherName": "Try another name, muscle or equipment.",
+  "bodyweight": "Bodyweight",
+  "change": "Change",
+  "viewDetails": "View details",
+  "repsSegment": "Reps",
+  "timeSegment": "Time",
+  "sets": "Sets",
+  "minutes": "Minutes",
+  "seconds": "Seconds",
+  "durationHint": "Duration of each set. You can use minutes, seconds or both.",
+  "saving": "Saving...",
+  "add": "Add",
+  "saveChanges": "Save changes",
+  "exercise": "Exercise",
+  "editSearchHint": "Type to search for another exercise and change its image",
+  "errorCompleteTimed": "Complete the exercise, sets and time",
+  "errorCompleteReps": "Complete the exercise, sets and reps",
+  "errorSaveRoutine": "Could not save the routine: {error}",
+  "@errorSaveRoutine": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "errorSave": "Could not save: {error}",
+  "@errorSave": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "errorLoadExercises": "Could not load exercises: {error}",
+  "@errorLoadExercises": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "previewTooltip": "Preview",
+  "previewAction": "Use this exercise",
+  "previewLoadError": "Could not load the exercise",
+  "previewMuscles": "Muscles worked",
+  "previewHowTo": "How to do it",
+  "previewTips": "Tips",
+  "statsReadErrorTitle": "We could not read your data",
+  "statsReadErrorMessage": "Check your connection and try again. Your workouts are still saved on this device.",
+  "statsRetry": "Retry",
+  "statsEmptyTitle": "No stats yet",
+  "statsEmptyMessage": "Complete exercises from your routines and you will see your streak, consistency and most worked muscles here.",
+  "statsGoTrain": "Go train",
+  "statsCurrentStreak": "Current streak",
+  "statsBestStreak": "Best streak",
+  "statsBestStreakValue": "{count} {daysWord}",
+  "@statsBestStreakValue": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "daysWord": {
+        "type": "String"
+      }
+    }
+  },
+  "statsActiveDays": "Active days",
+  "statsStreakBestPast": "Your best streak was {count} {daysWord}. Start a new one today.",
+  "@statsStreakBestPast": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "daysWord": {
+        "type": "String"
+      }
+    }
+  },
+  "statsStreakStart": "Complete an exercise today to start your streak.",
+  "statsStreakBestNow": "You're on your best streak! Keep it up.",
+  "statsStreakGood": "Good pace: {count} days in a row.",
+  "@statsStreakGood": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "statsStreakStarted": "You have started. One more day and the streak grows.",
+  "statsMetricDaysTrained": "Days trained",
+  "statsMetricExercisesCompleted": "Exercises completed",
+  "statsMetricDistinctExercises": "Different exercises",
+  "statsMetricPerSession": "Exercises per session",
+  "statsMetricConsistency": "Consistency · 28 days",
+  "statsMetricSessionsMonth": "Sessions this month",
+  "statsHeatmapTitle": "Last 12 weeks",
+  "statsHeatmapSubtitle": "Each column is a week of training",
+  "statsLess": "Less",
+  "statsMore": "More",
+  "statsWeekdayTitle": "By day of the week",
+  "statsWeekdaySubtitle": "Sessions recorded on each day",
+  "statsTopDay": "Your most active day: {day}",
+  "@statsTopDay": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "statsBodyPartTitle": "Body parts",
+  "statsBodyPartSubtitle": "Based on the exercises you completed",
+  "statsBodyPartEmpty": "Once you complete catalog exercises, you will see which body parts you work most.",
+  "statsAndMoreParts": "And {count} more",
+  "@statsAndMoreParts": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "statsMuscleTitle": "Most worked muscles",
+  "statsMuscleSubtitle": "1 point per primary muscle and 0.5 per secondary",
+  "statsMuscleEmpty": "No muscles identified yet. Complete catalog exercises to see them here.",
+  "statsExercisesTitle": "Most repeated exercises",
+  "statsExercisesSubtitle": "The ones you completed most often",
+  "statsExercisesEmpty": "No exercises identified in your history yet.",
+  "statsFooterNoHistory": "No history yet · {count} exercises completed",
+  "@statsFooterNoHistory": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "statsFooterSince": "Since {date} · {count} exercises completed",
+  "@statsFooterSince": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "routeUnavailable": "Page unavailable",
+  "routeUnavailableBody": "We could not open this screen.",
+  "routeBackHome": "Back to home"
+}

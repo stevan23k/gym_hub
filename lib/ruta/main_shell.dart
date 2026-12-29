@@ -6,7 +6,7 @@ import 'package:gym_hub/ruta/app_tabs.dart';
 import 'package:gym_hub/services/migration_service.dart';
 import 'package:gym_hub/services/sync_service.dart';
 import 'package:gym_hub/services/update_service.dart';
-import 'package:gym_hub/widgets/navBar.dart';
+import 'package:gym_hub/widgets/nav_bar.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 

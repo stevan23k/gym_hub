@@ -290,7 +290,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         const _AjusteTile(
           icon: LucideIcons.info,
           title: 'Pulse',
-          subtitle: Version,
+          subtitle: appVersion,
         ),
       ],
     );
