@@ -1,6 +1,6 @@
-# gym_hub
+# Pulse
 
-A new Flutter project.
+Tus rutinas, tu progreso y tus estadísticas de entrenamiento para Android.
 
 ## Getting Started
 

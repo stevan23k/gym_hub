@@ -23,7 +23,7 @@ class MainActivity : FlutterActivity() {
         }
     }
 
-    /// Comprueba si Gym Hub aparece entre los servicios con acceso a
+    /// Comprueba si Pulse aparece entre los servicios con acceso a
     /// notificaciones. Es el permiso que Android exige para leer y controlar
     /// las sesiones multimedia de otras apps.
     private fun hasNotificationAccess(): Boolean {

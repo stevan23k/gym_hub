@@ -74,7 +74,7 @@ class _LoginScreenState extends State<LoginScreen> {
               Icon(Icons.fitness_center, size: 72, color: scheme.primary),
               const SizedBox(height: 16),
               Text(
-                'Gym Hub',
+                'Pulse',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 32,

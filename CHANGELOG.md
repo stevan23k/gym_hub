@@ -1,3 +1,8 @@
+## [1.3.2+8] - 2026-12-29
+### Cambiado
+- La app ahora se llama Pulse en el título, la pantalla de inicio de sesión, los ajustes y el nombre instalado en Android, iOS, macOS, Linux, Windows y web.
+- Se mantienen el identificador de la app y los datos locales para conservar el progreso y las actualizaciones de versiones anteriores.
+
 ## [1.3.1+7] - 2026-12-29
 ### Agregado
 - Nueva paleta de colores "Menta".
