@@ -113,4 +113,3 @@ void main() {
     expect(captured!.rect.size, const Size(350, 95));
   });
 }
-

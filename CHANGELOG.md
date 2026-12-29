@@ -1,3 +1,10 @@
+## [1.1.0+3] - 2026-12-29
+### Agregado
+- Soporte de base de datos local en la versión web, para que la app pueda guardar y leer datos en el navegador.
+
+### Cambiado
+- Nombre y descripción de la app actualizados en la versión web.
+
 ## [1.0.1+2] - 2026-12-29
 ### Corregido
 - El detalle de un día en el calendario ya se muestra por encima de la barra de navegación.

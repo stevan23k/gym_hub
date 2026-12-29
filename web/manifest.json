@@ -1,11 +1,11 @@
 {
-    "name": "gym_hub",
-    "short_name": "gym_hub",
+    "name": "Gym Hub",
+    "short_name": "Gym Hub",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
     "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "description": "Tus rutinas, tu progreso y tus estadísticas de entrenamiento.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

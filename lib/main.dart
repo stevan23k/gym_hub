@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:gym_hub/firebase_options.dart';
 import 'package:gym_hub/ruta/app_router.dart';
 import 'package:gym_hub/ruta/auth_refresh.dart';
+import 'package:gym_hub/services/database_factory.dart';
 import 'package:gym_hub/services/local_database.dart';
 import 'package:gym_hub/themes.dart';
 
@@ -10,6 +11,7 @@ import 'package:intl/date_symbol_data_local.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  configureDatabaseFactory();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   await LocalDatabase.init();
   await initializeDateFormatting('es');
