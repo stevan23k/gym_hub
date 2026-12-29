@@ -10,7 +10,7 @@ enum AppTab {
   inicio(
     path: Rutas.inicio,
     label: 'Inicio',
-    title: 'Gym Hub',
+    title: 'Pulse',
     icon: LucideIcons.house,
   ),
   calendario(

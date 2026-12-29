@@ -43,7 +43,7 @@ class _MyAppState extends State<MyApp> {
       builder: (context, _, _) {
         return MaterialApp.router(
           debugShowCheckedModeBanner: false,
-          title: 'Gym Hub',
+          title: 'Pulse',
           theme: themeController.theme,
           routerConfig: _router.router,
         );

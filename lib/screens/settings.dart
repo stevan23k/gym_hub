@@ -289,7 +289,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         const SizedBox(height: 10),
         const _AjusteTile(
           icon: LucideIcons.info,
-          title: 'Gym Hub',
+          title: 'Pulse',
           subtitle: Version,
         ),
       ],
