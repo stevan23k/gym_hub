@@ -120,9 +120,11 @@ class _CalendarScreenState extends State<CalendarScreen> {
             ),
             const SizedBox(height: 14),
             Text(
-              progreso.total == 0
-                  ? 'No hay rutina cargada para este día.'
-                  : '${progreso.completed} de ${progreso.total} ejercicios completados',
+              progreso.isRestDay && !progreso.isTrained
+                  ? 'Día de descanso.'
+                  : (progreso.total == 0
+                        ? 'No hay rutina cargada para este día.'
+                        : '${progreso.completed} de ${progreso.total} ejercicios completados'),
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: 15, color: scheme.onSurfaceVariant),
             ),
@@ -130,7 +132,9 @@ class _CalendarScreenState extends State<CalendarScreen> {
               Padding(
                 padding: const EdgeInsets.only(top: 8),
                 child: Text(
-                  'Sin actividad registrada.',
+                  progreso.isRestDay
+                      ? 'Descanso programado.'
+                      : 'Sin actividad registrada.',
                   textAlign: TextAlign.center,
                   style: TextStyle(fontSize: 13, color: scheme.outline),
                 ),
@@ -330,26 +334,39 @@ class _CalendarScreenState extends State<CalendarScreen> {
                                       : null;
                                   final entrenado =
                                       delMes && (progreso?.isTrained ?? false);
+                                  final esDescanso =
+                                      delMes &&
+                                      (progreso?.isRestDay ?? false) &&
+                                      !entrenado;
                                   final esHoy =
                                       delMes && _mismoDia(fecha, _hoy);
 
                                   final fondo = entrenado
                                       ? scheme.primary
-                                      : (delMes
-                                            ? scheme.surfaceContainerHighest
-                                            : scheme.surface);
+                                      : (esDescanso
+                                            ? scheme.tertiaryContainer
+                                            : (delMes
+                                                  ? scheme
+                                                        .surfaceContainerHighest
+                                                  : scheme.surface));
                                   final borde = esHoy
-                                      ? scheme.primary
+                                      ? (esDescanso
+                                            ? scheme.tertiary
+                                            : scheme.primary)
                                       : (entrenado
                                             ? scheme.primary
-                                            : (delMes
-                                                  ? scheme.outlineVariant
-                                                  : Colors.transparent));
+                                            : (esDescanso
+                                                  ? scheme.tertiary
+                                                  : (delMes
+                                                        ? scheme.outlineVariant
+                                                        : Colors.transparent)));
                                   final colorNumero = entrenado
                                       ? scheme.onPrimary
-                                      : (delMes
-                                            ? scheme.onSurface
-                                            : scheme.outline);
+                                      : (esDescanso
+                                            ? scheme.onTertiaryContainer
+                                            : (delMes
+                                                  ? scheme.onSurface
+                                                  : scheme.outline));
 
                                   return InkWell(
                                     onTap: delMes

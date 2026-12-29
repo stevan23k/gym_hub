@@ -1,3 +1,7 @@
+## [1.2.0+5] - 2026-12-29
+### Agregado
+- Los días de descanso se muestran con un color distinto en el calendario.
+
 ## [1.1.1+4] - 2026-12-29
 ### Corregido
 - La racha no se rompe cuando un día configurado como descanso no tiene ejercicios completados.

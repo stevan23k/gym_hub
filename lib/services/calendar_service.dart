@@ -77,6 +77,7 @@ class CalendarService {
         do {
           pendiente = false;
           final totales = await LocalDatabase.routineTotals(uid);
+          final diasDescanso = await LocalDatabase.restDayNames(uid);
           final historial = await LocalDatabase.historyInRange(uid, from, to);
           final first = DateTime(month.year, month.month, 1);
           final lastDay = DateTime(month.year, month.month + 1, 0).day;
@@ -85,13 +86,15 @@ class CalendarService {
           for (var d = 1; d <= lastDay; d++) {
             final date = DateTime(first.year, first.month, d);
             final key = FirebasePaths.dateKey(date);
-            final total = totales[kDiasSemana[date.weekday - 1]] ?? 0;
+            final nombreDia = kDiasSemana[date.weekday - 1];
+            final total = totales[nombreDia] ?? 0;
             final completed = historial[key]?.length ?? 0;
             days.add(
               DayProgress(
                 date: key,
                 completed: total > 0 && completed > total ? total : completed,
                 total: total,
+                isRestDay: diasDescanso.contains(nombreDia),
               ),
             );
           }
