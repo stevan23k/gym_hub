@@ -275,14 +275,39 @@ extension BodyPartLabel on BodyPart {
 }
 
 extension ExerciseGoalLabel on ExerciseGoal {
-  String get label => switch (this) {
-    ExerciseGoal.core => 'Core',
-    ExerciseGoal.endurance => 'Resistencia',
-    ExerciseGoal.hypertrophy => 'Hipertrofia',
-    ExerciseGoal.mobility => 'Movilidad',
-    ExerciseGoal.power => 'Potencia',
-    ExerciseGoal.rehabilitation => 'Rehabilitación',
-    ExerciseGoal.strength => 'Fuerza',
+  String get label => labels.es;
+  ExerciseLabels get labels => switch (this) {
+    ExerciseGoal.core => const ExerciseLabels('Core', 'Core', 'Rumpf'),
+    ExerciseGoal.endurance => const ExerciseLabels(
+      'Resistencia',
+      'Endurance',
+      'Ausdauer',
+    ),
+    ExerciseGoal.hypertrophy => const ExerciseLabels(
+      'Hipertrofia',
+      'Hypertrophy',
+      'Muskelaufbau',
+    ),
+    ExerciseGoal.mobility => const ExerciseLabels(
+      'Movilidad',
+      'Mobility',
+      'Beweglichkeit',
+    ),
+    ExerciseGoal.power => const ExerciseLabels(
+      'Potencia',
+      'Power',
+      'Schnellkraft',
+    ),
+    ExerciseGoal.rehabilitation => const ExerciseLabels(
+      'Rehabilitación',
+      'Rehabilitation',
+      'Rehabilitation',
+    ),
+    ExerciseGoal.strength => const ExerciseLabels(
+      'Fuerza',
+      'Strength',
+      'Kraft',
+    ),
   };
 }
 

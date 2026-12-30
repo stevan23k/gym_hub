@@ -4,11 +4,13 @@ import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:go_router/go_router.dart';
 import 'package:gym_hub/l10n/localization.dart';
 import 'package:gym_hub/models/day.dart';
+import 'package:gym_hub/models/exercise_filters.dart';
 import 'package:gym_hub/models/exercise_summary.dart';
 import 'package:gym_hub/services/exercise_service.dart';
 import 'package:gym_hub/services/routines_service.dart';
 import 'package:gym_hub/widgets/custom_button.dart';
 import 'package:gym_hub/widgets/custom_text_field.dart';
+import 'package:gym_hub/widgets/exercise_filter_button.dart';
 
 class EditExerciseScreen extends StatefulWidget {
   const EditExerciseScreen({
@@ -45,6 +47,7 @@ class _EditExerciseScreenState extends State<EditExerciseScreen> {
     text: _porTiempo ? '${_initialDuration % 60}' : '',
   );
 
+  ExerciseFilters _filters = ExerciseFilters();
   ExerciseSummary? _selected;
   String? _imagePath;
   bool _buscando = false;
@@ -81,19 +84,21 @@ class _EditExerciseScreenState extends State<EditExerciseScreen> {
 
   String get _query => _exerciseController.text.trim();
 
+  // El nombre guardado no limita la búsqueda de un reemplazo.
+  String get _searchText => _buscando ? _query : '';
+  bool _showAlternatives = false;
+
   List<ExerciseSummary> get _results {
-    if (!_buscando || _query.isEmpty) return const [];
-    if (_selected != null &&
-        _selected!.nameFor(context.l10n.localeName).trim() == _query) {
-      return const [];
-    }
-    return ExerciseService.search(_query).take(5).toList();
+    if (!_showAlternatives) return const [];
+    return ExerciseService.search(_searchText, filters: _filters);
   }
 
   void _select(ExerciseSummary exercise) {
     FocusScope.of(context).unfocus();
     setState(() {
       _selected = exercise;
+      _buscando = false;
+      _showAlternatives = false;
       _exerciseController.text = exercise.nameFor(context.l10n.localeName);
       _imagePath = exercise.imageAsset;
     });
@@ -166,38 +171,27 @@ class _EditExerciseScreenState extends State<EditExerciseScreen> {
 
     return Container(
       margin: const EdgeInsets.only(top: 8),
-      decoration: BoxDecoration(
+      constraints: const BoxConstraints(maxHeight: 240),
+      child: Material(
         color: scheme.surface,
-        borderRadius: BorderRadius.circular(25),
-        border: Border.all(color: scheme.outlineVariant, width: 2),
-      ),
-      child: Column(
-        children: [
-          for (final exercise in results)
-            InkWell(
+        clipBehavior: Clip.antiAlias,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(25),
+          side: BorderSide(color: scheme.outlineVariant, width: 2),
+        ),
+        child: ListView.builder(
+          key: ValueKey((_searchText, _filters)),
+          shrinkWrap: true,
+          primary: false,
+          itemCount: results.length,
+          itemBuilder: (context, index) {
+            final exercise = results[index];
+            return ListTile(
+              title: Text(exercise.nameFor(context.l10n.localeName)),
               onTap: () => _select(exercise),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 20,
-                  vertical: 12,
-                ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        exercise.nameFor(context.l10n.localeName),
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
-                          color: scheme.primary,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-        ],
+            );
+          },
+        ),
       ),
     );
   }
@@ -238,14 +232,34 @@ class _EditExerciseScreenState extends State<EditExerciseScreen> {
                 ),
               ),
             ),
-            CustomTextField(
-              controller: _exerciseController,
-              onChanged: (_) => setState(() {
-                _selected = null;
-                _buscando = true;
-              }),
-              label: context.l10n.exercise,
+            Row(
+              children: [
+                Expanded(
+                  child: CustomTextField(
+                    controller: _exerciseController,
+                    onChanged: (_) => setState(() {
+                      _selected = null;
+                      _buscando = true;
+                      _showAlternatives =
+                          _query.isNotEmpty || _filters.count > 0;
+                    }),
+                    label: context.l10n.exercise,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                ExerciseFilterButton(
+                  filters: _filters,
+                  query: _searchText,
+                  onChanged: (value) => setState(() {
+                    _filters = value;
+                    _showAlternatives =
+                        _searchText.isNotEmpty || value.count > 0;
+                  }),
+                ),
+              ],
             ),
+            if (_showAlternatives && results.isEmpty && _filters.count > 0)
+              Text(context.l10n.noExercisesFound),
             if (results.isNotEmpty) _buildResults(results),
             const SizedBox(height: 6),
             Text(

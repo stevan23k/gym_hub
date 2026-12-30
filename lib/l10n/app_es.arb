@@ -508,5 +508,24 @@
   },
   "routeUnavailable": "Ruta no disponible",
   "routeUnavailableBody": "No pudimos abrir esta pantalla.",
-  "routeBackHome": "Volver al inicio"
+  "routeBackHome": "Volver al inicio",
+  "filtersTitle": "Filtros",
+  "filtersClear": "Limpiar filtros",
+  "filtersPart": "Zona del cuerpo",
+  "filtersMuscles": "Músculos",
+  "filtersPrimary": "Solo músculos principales",
+  "filtersEquipment": "Equipo",
+  "filtersGoal": "Objetivo",
+  "filtersCategory": "Tipo de ejercicio",
+  "filtersLevel": "Dificultad",
+  "filtersShow": "Ver resultados ({count})",
+  "filtersFind": "Buscar en las opciones",
+  "filtersNone": "Sin opciones para esta búsqueda",
+  "@filtersShow": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

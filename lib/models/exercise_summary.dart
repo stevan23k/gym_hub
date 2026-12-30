@@ -11,6 +11,9 @@ class ExerciseSummary {
     required this.nameEs,
     required this.nameEn,
     required this.nameDe,
+    required this.primaryMuscles,
+    required this.secondaryMuscles,
+    required this.goals,
     required this.bodyPart,
     required this.category,
     required this.difficulty,
@@ -35,10 +38,14 @@ class ExerciseSummary {
     final nameEs = json['name_es'] as String;
     final nameEn = json['name_en'] as String;
     final nameDe = json['name_de'] as String;
-    final muscles = [
-      ...(json['primary_muscles'] as List? ?? const []),
-      ...(json['secondary_muscles'] as List? ?? const []),
-    ].map((muscle) => Muscle.fromJson(muscle).labels.searchText).join(' ');
+    List<Muscle> muscles(String key) => (json[key] as List? ?? const [])
+        .map(Muscle.fromJson)
+        .toList(growable: false);
+    final primary = muscles('primary_muscles');
+    final secondary = muscles('secondary_muscles');
+    final goals = (json['goals'] as List)
+        .map(ExerciseGoal.fromJson)
+        .toList(growable: false);
     final tags = (json['tags'] as List? ?? const []).join(' ');
 
     return ExerciseSummary(
@@ -46,6 +53,9 @@ class ExerciseSummary {
       nameEs: nameEs,
       nameEn: nameEn,
       nameDe: nameDe,
+      primaryMuscles: primary,
+      secondaryMuscles: secondary,
+      goals: goals,
       bodyPart: bodyPart,
       category: category,
       difficulty: difficulty,
@@ -63,7 +73,9 @@ class ExerciseSummary {
           category.labels.searchText,
           difficulty.labels.searchText,
           equipment?.labels.searchText ?? '',
-          muscles,
+          for (final muscle in primary.followedBy(secondary))
+            muscle.labels.searchText,
+          for (final goal in goals) goal.labels.searchText,
           tags,
         ].join(' '),
       ),
@@ -80,6 +92,9 @@ class ExerciseSummary {
     'de' => nameDe,
     _ => nameEs,
   };
+  final List<Muscle> primaryMuscles;
+  final List<Muscle> secondaryMuscles;
+  final List<ExerciseGoal> goals;
   final BodyPart bodyPart;
   final ExerciseCategory category;
   final Difficulty difficulty;

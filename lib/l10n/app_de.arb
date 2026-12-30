@@ -508,5 +508,24 @@
   },
   "routeUnavailable": "Seite nicht verfügbar",
   "routeUnavailableBody": "Diese Seite konnte nicht geöffnet werden.",
-  "routeBackHome": "Zurück zum Start"
+  "routeBackHome": "Zurück zum Start",
+  "filtersTitle": "Filter",
+  "filtersClear": "Filter löschen",
+  "filtersPart": "Körperbereich",
+  "filtersMuscles": "Muskeln",
+  "filtersPrimary": "Nur Hauptmuskeln",
+  "filtersEquipment": "Geräte",
+  "filtersGoal": "Trainingsziel",
+  "filtersCategory": "Übungsart",
+  "filtersLevel": "Schwierigkeit",
+  "filtersShow": "Ergebnisse anzeigen ({count})",
+  "filtersFind": "Optionen suchen",
+  "filtersNone": "Keine passenden Optionen",
+  "@filtersShow": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

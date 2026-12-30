@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:gym_hub/models/exercise.dart';
+import 'package:gym_hub/models/exercise_filters.dart';
 import 'package:gym_hub/models/exercise_summary.dart';
 
 /// Catálogo de ejercicios con carga diferida.
@@ -78,14 +79,20 @@ class ExerciseService {
   /// Busca por nombre (español, inglés o alemán), parte del cuerpo, músculos, equipo,
   /// categoría, dificultad y etiquetas. Los nombres que coinciden al inicio
   /// aparecen primero.
-  static List<ExerciseSummary> search(String query) {
+  static List<ExerciseSummary> search(
+    String query, {
+    ExerciseFilters? filters,
+  }) {
     final normalized = normalizeExerciseText(query).trim();
-    if (normalized.isEmpty) return all;
+    final filtered = filters != null && filters.count > 0;
+    if (normalized.isEmpty && !filtered) return all;
+    final candidates = filtered ? all.where(filters.matches) : all;
+    if (normalized.isEmpty) return candidates.toList();
 
     final tokens = normalized.split(RegExp(r'\s+'));
     final matches = <_ScoredExercise>[];
 
-    for (final exercise in _indice ?? const <ExerciseSummary>[]) {
+    for (final exercise in candidates) {
       if (!tokens.every((token) => exercise.searchText.contains(token))) {
         continue;
       }

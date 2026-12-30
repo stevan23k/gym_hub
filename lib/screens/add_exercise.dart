@@ -5,11 +5,13 @@ import 'package:go_router/go_router.dart';
 import 'package:gym_hub/l10n/localization.dart';
 import 'package:gym_hub/models/day.dart';
 import 'package:gym_hub/models/exercise_enums.dart';
+import 'package:gym_hub/models/exercise_filters.dart';
 import 'package:gym_hub/models/exercise_summary.dart';
 import 'package:gym_hub/services/exercise_service.dart';
 import 'package:gym_hub/services/routines_service.dart';
 import 'package:gym_hub/widgets/custom_button.dart';
 import 'package:gym_hub/widgets/custom_text_field.dart';
+import 'package:gym_hub/widgets/exercise_filter_button.dart';
 import 'package:gym_hub/widgets/exercise_preview.dart';
 
 class AddExerciseScreen extends StatefulWidget {
@@ -30,6 +32,7 @@ class _AddExerciseScreenState extends State<AddExerciseScreen> {
   final TextEditingController _minutesController = TextEditingController();
   final TextEditingController _secondsController = TextEditingController();
 
+  ExerciseFilters _filters = ExerciseFilters();
   ExerciseSummary? _selected;
   String? _customName;
   String? _loadError;
@@ -205,12 +208,22 @@ class _AddExerciseScreenState extends State<AddExerciseScreen> {
     );
   }
 
+  void _applyFilters(ExerciseFilters value) {
+    setState(() {
+      _filters = value;
+      _visibles = _ejerciciosPorPagina;
+      _cargandoMas = false;
+    });
+  }
+
   Widget _buildBrowser() {
     final scheme = Theme.of(context).colorScheme;
     final query = _query;
-    final results = ExerciseService.search(query);
+    final results = ExerciseService.search(query, filters: _filters);
     final showCustom =
-        query.isNotEmpty && ExerciseService.findByName(query) == null;
+        _filters.count == 0 &&
+        query.isNotEmpty &&
+        ExerciseService.findByName(query) == null;
     final visibles = results.take(_visibles).toList();
     final hayMas = visibles.length < results.length;
     final itemCount = visibles.length + (showCustom ? 1 : 0) + (hayMas ? 1 : 0);
@@ -220,22 +233,34 @@ class _AddExerciseScreenState extends State<AddExerciseScreen> {
         _buildDayTitle(),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 25),
-          child: CustomTextField(
-            controller: _exerciseController,
-            onChanged: (_) => setState(() {
-              _selected = null;
-              _customName = null;
-              _visibles = _ejerciciosPorPagina;
-              _cargandoMas = false;
-            }),
-            label: context.l10n.searchExercise,
-            suffixIcon: query.isEmpty
-                ? Icon(LucideIcons.search, color: scheme.secondary)
-                : IconButton(
-                    tooltip: context.l10n.clearSearch,
-                    onPressed: _reiniciarBusqueda,
-                    icon: Icon(LucideIcons.x, color: scheme.primary),
-                  ),
+          child: Row(
+            children: [
+              Expanded(
+                child: CustomTextField(
+                  controller: _exerciseController,
+                  onChanged: (_) => setState(() {
+                    _selected = null;
+                    _customName = null;
+                    _visibles = _ejerciciosPorPagina;
+                    _cargandoMas = false;
+                  }),
+                  label: context.l10n.searchExercise,
+                  suffixIcon: query.isEmpty
+                      ? Icon(LucideIcons.search, color: scheme.secondary)
+                      : IconButton(
+                          tooltip: context.l10n.clearSearch,
+                          onPressed: _reiniciarBusqueda,
+                          icon: Icon(LucideIcons.x, color: scheme.primary),
+                        ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              ExerciseFilterButton(
+                filters: _filters,
+                query: query,
+                onChanged: _applyFilters,
+              ),
+            ],
           ),
         ),
         Padding(
@@ -244,7 +269,7 @@ class _AddExerciseScreenState extends State<AddExerciseScreen> {
             children: [
               Expanded(
                 child: Text(
-                  query.isEmpty
+                  query.isEmpty && _filters.count == 0
                       ? context.l10n.allExercises
                       : context.l10n.searchResults,
                   style: TextStyle(
@@ -286,6 +311,7 @@ class _AddExerciseScreenState extends State<AddExerciseScreen> {
           child: results.isEmpty && !showCustom
               ? _buildEmpty()
               : ListView.builder(
+                  key: ValueKey((query, _filters)),
                   keyboardDismissBehavior:
                       ScrollViewKeyboardDismissBehavior.onDrag,
                   padding: const EdgeInsets.fromLTRB(25, 4, 25, 24),
@@ -410,11 +436,17 @@ class _AddExerciseScreenState extends State<AddExerciseScreen> {
               ),
             ),
             const SizedBox(height: 8),
-            Text(
-              context.l10n.tryAnotherName,
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 14, color: scheme.onSurfaceVariant),
-            ),
+            if (_filters.count > 0)
+              TextButton(
+                onPressed: () => _applyFilters(ExerciseFilters()),
+                child: Text(context.l10n.filtersClear),
+              )
+            else
+              Text(
+                context.l10n.tryAnotherName,
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 14, color: scheme.onSurfaceVariant),
+              ),
           ],
         ),
       ),

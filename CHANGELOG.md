@@ -1,7 +1,9 @@
-## [1.5.0+11] - 2026-12-29
+## [1.6.0+12] - 2026-12-29
 ### Agregado
 - En Configuración puedes elegir español, inglés o alemán. El cambio se aplica al instante y se guarda en el dispositivo.
 - El calendario, las estadísticas y el catálogo de ejercicios se muestran en el idioma elegido.
+- Al agregar o editar ejercicios puedes combinar filtros de zona del cuerpo, músculos, equipo, objetivo, tipo de ejercicio y dificultad.
+- Puedes limitar la búsqueda a músculos principales, incluir ejercicios con peso corporal y ver cuántos resultados coinciden antes de aplicar los filtros.
 
 ## [1.4.1+10] - 2026-12-29
 ### Notas de despliegue
