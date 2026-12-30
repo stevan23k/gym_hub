@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:gym_hub/l10n/localization.dart';
 import 'package:gym_hub/ruta/app_tabs.dart';
 import 'package:gym_hub/services/migration_service.dart';
 import 'package:gym_hub/services/sync_service.dart';
@@ -48,9 +49,8 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
 
     if (update == null) {
       if (manual) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Ya tienes la última versión.')),
-        );
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(context.l10n.updateUpToDate)));
       }
       return;
     }
@@ -93,10 +93,7 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
                 ),
               ),
               const SizedBox(height: 14),
-              const Text(
-                'Nueva versión disponible',
-                textAlign: TextAlign.center,
-              ),
+              Text(context.l10n.updateAvailable, textAlign: TextAlign.center),
               const SizedBox(height: 6),
               Container(
                 padding: const EdgeInsets.symmetric(
@@ -126,7 +123,7 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text(
-                    'Novedades',
+                    context.l10n.updateNotes,
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
@@ -142,7 +139,7 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
                     ),
                     child: Text(
                       update.notes.isEmpty
-                          ? 'Hay una nueva versión lista para descargar.'
+                          ? context.l10n.updateGenericNotes
                           : update.notes,
                       style: TextStyle(
                         fontSize: 14,
@@ -167,7 +164,7 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
                   Navigator.of(dialogContext).pop();
                 }
               },
-              child: const Text('Más tarde'),
+              child: Text(context.l10n.updateLater),
             ),
             FilledButton.icon(
               onPressed: () async {
@@ -175,7 +172,7 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
                 await launchUrl(uri, mode: LaunchMode.externalApplication);
               },
               icon: const Icon(Icons.open_in_new_rounded, size: 18),
-              label: const Text('Ver actualización'),
+              label: Text(context.l10n.updateView),
             ),
           ],
         );
@@ -208,7 +205,7 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
         backgroundColor: scheme.primary,
         foregroundColor: scheme.onPrimary,
         title: Text(
-          tab.title,
+          tab.title(context.l10n),
           style: const TextStyle(fontWeight: FontWeight.bold),
         ),
       ),

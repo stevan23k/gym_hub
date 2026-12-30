@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:gym_hub/l10n/localization.dart';
 import 'package:gym_hub/themes.dart';
 
 class AppearanceScreen extends StatelessWidget {
@@ -10,8 +11,8 @@ class AppearanceScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text(
-          'Aspecto',
+        title: Text(
+          context.l10n.appearanceTitle,
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
         backgroundColor: theme.colorScheme.primary,
@@ -24,7 +25,7 @@ class AppearanceScreen extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(20, 24, 20, 32),
             children: [
               Text(
-                'Elegí un tema',
+                context.l10n.appearanceChooseTheme,
                 style: TextStyle(
                   fontSize: 22,
                   fontWeight: FontWeight.bold,
@@ -33,8 +34,7 @@ class AppearanceScreen extends StatelessWidget {
               ),
               const SizedBox(height: 6),
               Text(
-                'El cambio se aplica al instante y se guarda en este '
-                'dispositivo.',
+                context.l10n.appearanceSubtitle,
                 style: TextStyle(
                   fontSize: 13,
                   height: 1.35,
@@ -111,7 +111,7 @@ class _ThemeOptionCard extends StatelessWidget {
                         children: [
                           Expanded(
                             child: Text(
-                              option.label,
+                              option.label(context.l10n),
                               style: textTheme.titleMedium?.copyWith(
                                 fontWeight: FontWeight.bold,
                                 color: scheme.onSurface,
@@ -131,7 +131,7 @@ class _ThemeOptionCard extends StatelessWidget {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        option.description,
+                        option.description(context.l10n),
                         style: textTheme.bodySmall?.copyWith(
                           height: 1.3,
                           color: scheme.onSurfaceVariant,

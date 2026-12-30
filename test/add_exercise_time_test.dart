@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gym_hub/l10n/localization.dart';
 import 'package:gym_hub/screens/add_exercise.dart';
 import 'package:gym_hub/services/exercise_service.dart';
 import 'package:gym_hub/themes.dart';
@@ -19,6 +20,9 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
+        locale: const Locale('es'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         theme: AppThemes.light,
         home: const AddExerciseScreen(dayName: 'Lunes'),
       ),

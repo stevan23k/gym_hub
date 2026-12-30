@@ -1,3 +1,14 @@
+## [1.6.0+12] - 2026-12-29
+### Agregado
+- En Configuración puedes elegir español, inglés o alemán. El cambio se aplica al instante y se guarda en el dispositivo.
+- El calendario, las estadísticas y el catálogo de ejercicios se muestran en el idioma elegido.
+- Al agregar o editar ejercicios puedes combinar filtros de zona del cuerpo, músculos, equipo, objetivo, tipo de ejercicio y dificultad.
+- Puedes limitar la búsqueda a músculos principales, incluir ejercicios con peso corporal y ver cuántos resultados coinciden antes de aplicar los filtros.
+
+## [1.4.1+10] - 2026-12-29
+### Notas de despliegue
+- Versión de prueba para validar la sincronización del APK más reciente en la web.
+
 ## [1.4.0+9] - 2026-12-29
 ### Agregado
 - Se incorporan catálogos de traducción para español, inglés y alemán.

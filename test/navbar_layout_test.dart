@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gym_hub/l10n/localization.dart';
 import 'package:gym_hub/themes.dart';
 import 'package:gym_hub/widgets/nav_bar.dart';
 
@@ -14,6 +15,9 @@ void main() {
     var index = 0;
     await tester.pumpWidget(
       MaterialApp(
+        locale: const Locale('es'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         theme: AppThemes.light,
         home: StatefulBuilder(
           builder: (context, setState) => Scaffold(

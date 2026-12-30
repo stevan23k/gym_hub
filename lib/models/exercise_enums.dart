@@ -168,12 +168,33 @@ enum Muscle {
 }
 
 extension ExerciseCategoryLabel on ExerciseCategory {
-  String get label => switch (this) {
-    ExerciseCategory.strength => 'Fuerza',
-    ExerciseCategory.cardio => 'Cardio',
-    ExerciseCategory.olympic => 'Olímpico',
-    ExerciseCategory.plyometrics => 'Pliometría',
-    ExerciseCategory.stretching => 'Estiramiento',
+  String get label => labels.es;
+  ExerciseLabels get labels => switch (this) {
+    ExerciseCategory.strength => const ExerciseLabels(
+      'Fuerza',
+      'Strength',
+      'Krafttraining',
+    ),
+    ExerciseCategory.cardio => const ExerciseLabels(
+      'Cardio',
+      'Cardio',
+      'Cardio',
+    ),
+    ExerciseCategory.olympic => const ExerciseLabels(
+      'Olímpico',
+      'Olympic lifting',
+      'Olympisches Gewichtheben',
+    ),
+    ExerciseCategory.plyometrics => const ExerciseLabels(
+      'Pliometría',
+      'Plyometrics',
+      'Plyometrie',
+    ),
+    ExerciseCategory.stretching => const ExerciseLabels(
+      'Estiramiento',
+      'Stretching',
+      'Dehnen',
+    ),
   };
 }
 
@@ -194,71 +215,247 @@ extension MechanicLabel on Mechanic {
 }
 
 extension DifficultyLabel on Difficulty {
-  String get label => switch (this) {
-    Difficulty.beginner => 'Principiante',
-    Difficulty.intermediate => 'Intermedio',
-    Difficulty.advanced => 'Avanzado',
+  String get label => labels.es;
+  ExerciseLabels get labels => switch (this) {
+    Difficulty.beginner => const ExerciseLabels(
+      'Principiante',
+      'Beginner',
+      'Anfänger',
+    ),
+    Difficulty.intermediate => const ExerciseLabels(
+      'Intermedio',
+      'Intermediate',
+      'Fortgeschritten',
+    ),
+    Difficulty.advanced => const ExerciseLabels(
+      'Avanzado',
+      'Advanced',
+      'Profi',
+    ),
   };
 }
 
 extension BodyPartLabel on BodyPart {
-  String get label => switch (this) {
-    BodyPart.back => 'Espalda',
-    BodyPart.chest => 'Pecho',
-    BodyPart.core => 'Core',
-    BodyPart.fullBody => 'Cuerpo completo',
-    BodyPart.lowerArms => 'Antebrazos',
-    BodyPart.lowerLegs => 'Piernas inferiores',
-    BodyPart.shoulders => 'Hombros',
-    BodyPart.upperArms => 'Brazos',
-    BodyPart.upperLegs => 'Muslos',
+  String get label => labels.es;
+  ExerciseLabels get labels => switch (this) {
+    BodyPart.back => const ExerciseLabels('Espalda', 'Back', 'Rücken'),
+    BodyPart.chest => const ExerciseLabels('Pecho', 'Chest', 'Brust'),
+    BodyPart.core => const ExerciseLabels('Core', 'Core', 'Rumpf'),
+    BodyPart.fullBody => const ExerciseLabels(
+      'Cuerpo completo',
+      'Full body',
+      'Ganzkörper',
+    ),
+    BodyPart.lowerArms => const ExerciseLabels(
+      'Antebrazos',
+      'Lower arms',
+      'Unterarme',
+    ),
+    BodyPart.lowerLegs => const ExerciseLabels(
+      'Piernas inferiores',
+      'Lower legs',
+      'Unterschenkel',
+    ),
+    BodyPart.shoulders => const ExerciseLabels(
+      'Hombros',
+      'Shoulders',
+      'Schultern',
+    ),
+    BodyPart.upperArms => const ExerciseLabels(
+      'Brazos',
+      'Upper arms',
+      'Oberarme',
+    ),
+    BodyPart.upperLegs => const ExerciseLabels(
+      'Muslos',
+      'Upper legs',
+      'Oberschenkel',
+    ),
   };
 }
 
 extension ExerciseGoalLabel on ExerciseGoal {
-  String get label => switch (this) {
-    ExerciseGoal.core => 'Core',
-    ExerciseGoal.endurance => 'Resistencia',
-    ExerciseGoal.hypertrophy => 'Hipertrofia',
-    ExerciseGoal.mobility => 'Movilidad',
-    ExerciseGoal.power => 'Potencia',
-    ExerciseGoal.rehabilitation => 'Rehabilitación',
-    ExerciseGoal.strength => 'Fuerza',
+  String get label => labels.es;
+  ExerciseLabels get labels => switch (this) {
+    ExerciseGoal.core => const ExerciseLabels('Core', 'Core', 'Rumpf'),
+    ExerciseGoal.endurance => const ExerciseLabels(
+      'Resistencia',
+      'Endurance',
+      'Ausdauer',
+    ),
+    ExerciseGoal.hypertrophy => const ExerciseLabels(
+      'Hipertrofia',
+      'Hypertrophy',
+      'Muskelaufbau',
+    ),
+    ExerciseGoal.mobility => const ExerciseLabels(
+      'Movilidad',
+      'Mobility',
+      'Beweglichkeit',
+    ),
+    ExerciseGoal.power => const ExerciseLabels(
+      'Potencia',
+      'Power',
+      'Schnellkraft',
+    ),
+    ExerciseGoal.rehabilitation => const ExerciseLabels(
+      'Rehabilitación',
+      'Rehabilitation',
+      'Rehabilitation',
+    ),
+    ExerciseGoal.strength => const ExerciseLabels(
+      'Fuerza',
+      'Strength',
+      'Kraft',
+    ),
   };
 }
 
 extension MuscleLabel on Muscle {
-  String get label => switch (this) {
-    Muscle.abductors => 'Abductores',
-    Muscle.adductors => 'Aductores',
-    Muscle.anteriorDeltoid => 'Deltoides anterior',
-    Muscle.bicepsBrachii => 'Bíceps',
-    Muscle.brachialis => 'Braquial',
-    Muscle.brachioradialis => 'Braquiorradial',
-    Muscle.erectorSpinae => 'Erector de la columna',
-    Muscle.forearmExtensors => 'Extensores del antebrazo',
-    Muscle.forearmFlexors => 'Flexores del antebrazo',
-    Muscle.forearms => 'Antebrazos',
-    Muscle.gastrocnemius => 'Gastrocnemio',
-    Muscle.gluteusMaximus => 'Glúteo mayor',
-    Muscle.gluteusMedius => 'Glúteo medio',
-    Muscle.hamstrings => 'Isquiotibiales',
-    Muscle.hipFlexors => 'Flexores de cadera',
-    Muscle.lateralDeltoid => 'Deltoides lateral',
-    Muscle.latissimusDorsi => 'Dorsal ancho',
-    Muscle.obliques => 'Oblicuos',
-    Muscle.pectoralisMajor => 'Pectoral mayor',
-    Muscle.posteriorDeltoid => 'Deltoides posterior',
-    Muscle.quadratusLumborum => 'Cuadrado lumbar',
-    Muscle.quadriceps => 'Cuádriceps',
-    Muscle.rectusAbdominis => 'Recto abdominal',
-    Muscle.rhomboids => 'Romboides',
-    Muscle.serratusAnterior => 'Serrato anterior',
-    Muscle.soleus => 'Sóleo',
-    Muscle.supraspinatus => 'Supraespinoso',
-    Muscle.transverseAbdominis => 'Transverso abdominal',
-    Muscle.trapezius => 'Trapecio',
-    Muscle.tricepsBrachii => 'Tríceps',
+  String get label => labels.es;
+  ExerciseLabels get labels => switch (this) {
+    Muscle.abductors => const ExerciseLabels(
+      'Abductores',
+      'Abductors',
+      'Abduktoren',
+    ),
+    Muscle.adductors => const ExerciseLabels(
+      'Aductores',
+      'Adductors',
+      'Adduktoren',
+    ),
+    Muscle.anteriorDeltoid => const ExerciseLabels(
+      'Deltoides anterior',
+      'Anterior deltoid',
+      'Vorderer Deltamuskel',
+    ),
+    Muscle.bicepsBrachii => const ExerciseLabels('Bíceps', 'Biceps', 'Bizeps'),
+    Muscle.brachialis => const ExerciseLabels(
+      'Braquial',
+      'Brachialis',
+      'Oberarmmuskel',
+    ),
+    Muscle.brachioradialis => const ExerciseLabels(
+      'Braquiorradial',
+      'Brachioradialis',
+      'Oberarmspeichenmuskel',
+    ),
+    Muscle.erectorSpinae => const ExerciseLabels(
+      'Erector de la columna',
+      'Erector spinae',
+      'Rückenstrecker',
+    ),
+    Muscle.forearmExtensors => const ExerciseLabels(
+      'Extensores del antebrazo',
+      'Forearm extensors',
+      'Unterarmstrecker',
+    ),
+    Muscle.forearmFlexors => const ExerciseLabels(
+      'Flexores del antebrazo',
+      'Forearm flexors',
+      'Unterarmbeuger',
+    ),
+    Muscle.forearms => const ExerciseLabels(
+      'Antebrazos',
+      'Forearms',
+      'Unterarme',
+    ),
+    Muscle.gastrocnemius => const ExerciseLabels(
+      'Gastrocnemio',
+      'Gastrocnemius',
+      'Zwillingswadenmuskel',
+    ),
+    Muscle.gluteusMaximus => const ExerciseLabels(
+      'Glúteo mayor',
+      'Gluteus maximus',
+      'Großer Gesäßmuskel',
+    ),
+    Muscle.gluteusMedius => const ExerciseLabels(
+      'Glúteo medio',
+      'Gluteus medius',
+      'Mittlerer Gesäßmuskel',
+    ),
+    Muscle.hamstrings => const ExerciseLabels(
+      'Isquiotibiales',
+      'Hamstrings',
+      'Hintere Oberschenkelmuskulatur',
+    ),
+    Muscle.hipFlexors => const ExerciseLabels(
+      'Flexores de cadera',
+      'Hip flexors',
+      'Hüftbeuger',
+    ),
+    Muscle.lateralDeltoid => const ExerciseLabels(
+      'Deltoides lateral',
+      'Lateral deltoid',
+      'Seitlicher Deltamuskel',
+    ),
+    Muscle.latissimusDorsi => const ExerciseLabels(
+      'Dorsal ancho',
+      'Latissimus dorsi',
+      'Breiter Rückenmuskel',
+    ),
+    Muscle.obliques => const ExerciseLabels(
+      'Oblicuos',
+      'Obliques',
+      'Schräge Bauchmuskeln',
+    ),
+    Muscle.pectoralisMajor => const ExerciseLabels(
+      'Pectoral mayor',
+      'Pectoralis major',
+      'Großer Brustmuskel',
+    ),
+    Muscle.posteriorDeltoid => const ExerciseLabels(
+      'Deltoides posterior',
+      'Posterior deltoid',
+      'Hinterer Deltamuskel',
+    ),
+    Muscle.quadratusLumborum => const ExerciseLabels(
+      'Cuadrado lumbar',
+      'Quadratus lumborum',
+      'Quadratischer Lendenmuskel',
+    ),
+    Muscle.quadriceps => const ExerciseLabels(
+      'Cuádriceps',
+      'Quadriceps',
+      'Quadrizeps',
+    ),
+    Muscle.rectusAbdominis => const ExerciseLabels(
+      'Recto abdominal',
+      'Rectus abdominis',
+      'Gerader Bauchmuskel',
+    ),
+    Muscle.rhomboids => const ExerciseLabels(
+      'Romboides',
+      'Rhomboids',
+      'Rautenmuskeln',
+    ),
+    Muscle.serratusAnterior => const ExerciseLabels(
+      'Serrato anterior',
+      'Serratus anterior',
+      'Vorderer Sägemuskel',
+    ),
+    Muscle.soleus => const ExerciseLabels('Sóleo', 'Soleus', 'Schollenmuskel'),
+    Muscle.supraspinatus => const ExerciseLabels(
+      'Supraespinoso',
+      'Supraspinatus',
+      'Obergrätenmuskel',
+    ),
+    Muscle.transverseAbdominis => const ExerciseLabels(
+      'Transverso abdominal',
+      'Transverse abdominis',
+      'Querer Bauchmuskel',
+    ),
+    Muscle.trapezius => const ExerciseLabels(
+      'Trapecio',
+      'Trapezius',
+      'Trapezmuskel',
+    ),
+    Muscle.tricepsBrachii => const ExerciseLabels(
+      'Tríceps',
+      'Triceps',
+      'Trizeps',
+    ),
   };
 }
 
@@ -333,62 +530,275 @@ enum Equipment {
 }
 
 extension EquipmentLabel on Equipment {
-  String get label => switch (this) {
-    Equipment.abCrunchMachine => 'Máquina de abdominales',
-    Equipment.abWheel => 'Rueda abdominal',
-    Equipment.airBike => 'Bicicleta de aire',
-    Equipment.assistedPullupMachine => 'Máquina de dominadas asistidas',
-    Equipment.backExtensionMachine => 'Máquina de extensión de espalda',
-    Equipment.barbell => 'Barra',
-    Equipment.battleRope => 'Cuerda de batalla',
-    Equipment.bicepCurlMachine => 'Máquina de curl de bíceps',
-    Equipment.cable => 'Polea',
-    Equipment.chestFlyMachine => 'Máquina de aperturas',
-    Equipment.chestPressMachine => 'Máquina de press de pecho',
-    Equipment.climbingRope => 'Cuerda de escalada',
-    Equipment.dipMachine => 'Máquina de fondos',
-    Equipment.dipStation => 'Estación de fondos',
-    Equipment.donkeyCalfRaiseMachine => 'Máquina de gemelos burro',
-    Equipment.dumbbell => 'Mancuerna',
-    Equipment.elliptical => 'Elíptica',
-    Equipment.ezBar => 'Barra EZ',
-    Equipment.flatBench => 'Banco plano',
-    Equipment.gluteHamDeveloper => 'GHD',
-    Equipment.hackSquat => 'Hack squat',
-    Equipment.hipAbductionMachine => 'Máquina de abducción de cadera',
-    Equipment.hipAdductionMachine => 'Máquina de aducción de cadera',
-    Equipment.hipThrustMachine => 'Máquina de hip thrust',
-    Equipment.jumpRope => 'Cuerda para saltar',
-    Equipment.kettlebell => 'Pesa rusa',
-    Equipment.latPulldownMachine => 'Máquina de jalón al pecho',
-    Equipment.legCurl => 'Curl femoral',
-    Equipment.legExtension => 'Extensión de cuádriceps',
-    Equipment.legPress => 'Prensa de piernas',
-    Equipment.loopBand => 'Banda elástica',
-    Equipment.pecDeck => 'Pec deck',
-    Equipment.plateLoadedLateralRaiseMachine =>
+  String get label => labels.es;
+  ExerciseLabels get labels => switch (this) {
+    Equipment.abCrunchMachine => const ExerciseLabels(
+      'Máquina de abdominales',
+      'Ab crunch machine',
+      'Bauchmaschine',
+    ),
+    Equipment.abWheel => const ExerciseLabels(
+      'Rueda abdominal',
+      'Ab wheel',
+      'Bauchroller',
+    ),
+    Equipment.airBike => const ExerciseLabels(
+      'Bicicleta de aire',
+      'Air bike',
+      'Airbike',
+    ),
+    Equipment.assistedPullupMachine => const ExerciseLabels(
+      'Máquina de dominadas asistidas',
+      'Assisted pull-up machine',
+      'Klimmzugmaschine',
+    ),
+    Equipment.backExtensionMachine => const ExerciseLabels(
+      'Máquina de extensión de espalda',
+      'Back extension machine',
+      'Rückenstrecker',
+    ),
+    Equipment.barbell => const ExerciseLabels('Barra', 'Barbell', 'Langhantel'),
+    Equipment.battleRope => const ExerciseLabels(
+      'Cuerda de batalla',
+      'Battle rope',
+      'Schwungseil',
+    ),
+    Equipment.bicepCurlMachine => const ExerciseLabels(
+      'Máquina de curl de bíceps',
+      'Bicep curl machine',
+      'Bizepsmaschine',
+    ),
+    Equipment.cable => const ExerciseLabels('Polea', 'Cable', 'Kabelzug'),
+    Equipment.chestFlyMachine => const ExerciseLabels(
+      'Máquina de aperturas',
+      'Chest fly machine',
+      'Butterfly-Maschine',
+    ),
+    Equipment.chestPressMachine => const ExerciseLabels(
+      'Máquina de press de pecho',
+      'Chest press machine',
+      'Brustpresse',
+    ),
+    Equipment.climbingRope => const ExerciseLabels(
+      'Cuerda de escalada',
+      'Climbing rope',
+      'Kletterseil',
+    ),
+    Equipment.dipMachine => const ExerciseLabels(
+      'Máquina de fondos',
+      'Dip machine',
+      'Dipmaschine',
+    ),
+    Equipment.dipStation => const ExerciseLabels(
+      'Estación de fondos',
+      'Dip station',
+      'Dipstation',
+    ),
+    Equipment.donkeyCalfRaiseMachine => const ExerciseLabels(
+      'Máquina de gemelos burro',
+      'Donkey calf raise machine',
+      'Donkey-Wadenmaschine',
+    ),
+    Equipment.dumbbell => const ExerciseLabels(
+      'Mancuerna',
+      'Dumbbell',
+      'Kurzhantel',
+    ),
+    Equipment.elliptical => const ExerciseLabels(
+      'Elíptica',
+      'Elliptical',
+      'Crosstrainer',
+    ),
+    Equipment.ezBar => const ExerciseLabels('Barra EZ', 'EZ bar', 'SZ-Stange'),
+    Equipment.flatBench => const ExerciseLabels(
+      'Banco plano',
+      'Flat bench',
+      'Flachbank',
+    ),
+    Equipment.gluteHamDeveloper => const ExerciseLabels(
+      'GHD',
+      'Glute-ham developer',
+      'GHD',
+    ),
+    Equipment.hackSquat => const ExerciseLabels(
+      'Hack squat',
+      'Hack squat',
+      'Hackenschmidt-Maschine',
+    ),
+    Equipment.hipAbductionMachine => const ExerciseLabels(
+      'Máquina de abducción de cadera',
+      'Hip abduction machine',
+      'Abduktorenmaschine',
+    ),
+    Equipment.hipAdductionMachine => const ExerciseLabels(
+      'Máquina de aducción de cadera',
+      'Hip adduction machine',
+      'Adduktorenmaschine',
+    ),
+    Equipment.hipThrustMachine => const ExerciseLabels(
+      'Máquina de hip thrust',
+      'Hip thrust machine',
+      'Hip-Thrust-Maschine',
+    ),
+    Equipment.jumpRope => const ExerciseLabels(
+      'Cuerda para saltar',
+      'Jump rope',
+      'Springseil',
+    ),
+    Equipment.kettlebell => const ExerciseLabels(
+      'Pesa rusa',
+      'Kettlebell',
+      'Kettlebell',
+    ),
+    Equipment.latPulldownMachine => const ExerciseLabels(
+      'Máquina de jalón al pecho',
+      'Lat pulldown machine',
+      'Latzug',
+    ),
+    Equipment.legCurl => const ExerciseLabels(
+      'Curl femoral',
+      'Leg curl',
+      'Beinbeuger',
+    ),
+    Equipment.legExtension => const ExerciseLabels(
+      'Extensión de cuádriceps',
+      'Leg extension',
+      'Beinstrecker',
+    ),
+    Equipment.legPress => const ExerciseLabels(
+      'Prensa de piernas',
+      'Leg press',
+      'Beinpresse',
+    ),
+    Equipment.loopBand => const ExerciseLabels(
+      'Banda elástica',
+      'Loop band',
+      'Miniband',
+    ),
+    Equipment.pecDeck => const ExerciseLabels(
+      'Pec deck',
+      'Pec deck',
+      'Butterfly',
+    ),
+    Equipment.plateLoadedLateralRaiseMachine => const ExerciseLabels(
       'Elevaciones laterales en máquina',
-    Equipment.plates => 'Discos',
-    Equipment.plyoBox => 'Cajón pliométrico',
-    Equipment.preacherCurlMachine => 'Máquina de curl predicador',
-    Equipment.pullUpBar => 'Barra de dominadas',
-    Equipment.resistanceBand => 'Banda de resistencia',
-    Equipment.rings => 'Anillas',
-    Equipment.rower => 'Remo',
-    Equipment.seatedCalfRaiseMachine => 'Máquina de gemelos sentado',
-    Equipment.shoulderPressMachine => 'Máquina de press de hombros',
-    Equipment.shrugMachine => 'Máquina de encogimientos',
-    Equipment.slamBall => 'Balón medicinal',
-    Equipment.sled => 'Trineo',
-    Equipment.smithMachine => 'Máquina Smith',
-    Equipment.stabilityBall => 'Balón de estabilidad',
-    Equipment.stairClimber => 'Escaladora',
-    Equipment.standingCalfRaiseMachine => 'Máquina de gemelos de pie',
-    Equipment.stationaryBike => 'Bicicleta estática',
-    Equipment.suspensionTrainer => 'Entrenador de suspensión',
-    Equipment.trapBar => 'Barra hexagonal',
-    Equipment.treadmill => 'Cinta de correr',
-    Equipment.tricepExtensionMachine => 'Máquina de extensión de tríceps',
-    Equipment.wristRoller => 'Rodillo de muñeca',
+      'Plate loaded lateral raise machine',
+      'Seithebemaschine',
+    ),
+    Equipment.plates => const ExerciseLabels(
+      'Discos',
+      'Plates',
+      'Hantelscheiben',
+    ),
+    Equipment.plyoBox => const ExerciseLabels(
+      'Cajón pliométrico',
+      'Plyo box',
+      'Sprungbox',
+    ),
+    Equipment.preacherCurlMachine => const ExerciseLabels(
+      'Máquina de curl predicador',
+      'Preacher curl machine',
+      'Scottcurl-Maschine',
+    ),
+    Equipment.pullUpBar => const ExerciseLabels(
+      'Barra de dominadas',
+      'Pull-up bar',
+      'Klimmzugstange',
+    ),
+    Equipment.resistanceBand => const ExerciseLabels(
+      'Banda de resistencia',
+      'Resistance band',
+      'Widerstandsband',
+    ),
+    Equipment.rings => const ExerciseLabels('Anillas', 'Rings', 'Ringe'),
+    Equipment.rower => const ExerciseLabels('Remo', 'Rower', 'Rudergerät'),
+    Equipment.seatedCalfRaiseMachine => const ExerciseLabels(
+      'Máquina de gemelos sentado',
+      'Seated calf raise machine',
+      'Wadenmaschine sitzend',
+    ),
+    Equipment.shoulderPressMachine => const ExerciseLabels(
+      'Máquina de press de hombros',
+      'Shoulder press machine',
+      'Schulterpresse',
+    ),
+    Equipment.shrugMachine => const ExerciseLabels(
+      'Máquina de encogimientos',
+      'Shrug machine',
+      'Schulterhebemaschine',
+    ),
+    Equipment.slamBall => const ExerciseLabels(
+      'Balón medicinal',
+      'Slam ball',
+      'Medizinball',
+    ),
+    Equipment.sled => const ExerciseLabels(
+      'Trineo',
+      'Sled',
+      'Gewichtsschlitten',
+    ),
+    Equipment.smithMachine => const ExerciseLabels(
+      'Máquina Smith',
+      'Smith machine',
+      'Multipresse',
+    ),
+    Equipment.stabilityBall => const ExerciseLabels(
+      'Balón de estabilidad',
+      'Stability ball',
+      'Gymnastikball',
+    ),
+    Equipment.stairClimber => const ExerciseLabels(
+      'Escaladora',
+      'Stair climber',
+      'Treppensteiger',
+    ),
+    Equipment.standingCalfRaiseMachine => const ExerciseLabels(
+      'Máquina de gemelos de pie',
+      'Standing calf raise machine',
+      'Wadenmaschine stehend',
+    ),
+    Equipment.stationaryBike => const ExerciseLabels(
+      'Bicicleta estática',
+      'Stationary bike',
+      'Heimtrainer',
+    ),
+    Equipment.suspensionTrainer => const ExerciseLabels(
+      'Entrenador de suspensión',
+      'Suspension trainer',
+      'Schlingentrainer',
+    ),
+    Equipment.trapBar => const ExerciseLabels(
+      'Barra hexagonal',
+      'Trap bar',
+      'Trap Bar',
+    ),
+    Equipment.treadmill => const ExerciseLabels(
+      'Cinta de correr',
+      'Treadmill',
+      'Laufband',
+    ),
+    Equipment.tricepExtensionMachine => const ExerciseLabels(
+      'Máquina de extensión de tríceps',
+      'Tricep extension machine',
+      'Trizepsmaschine',
+    ),
+    Equipment.wristRoller => const ExerciseLabels(
+      'Rodillo de muñeca',
+      'Wrist roller',
+      'Handgelenkroller',
+    ),
   };
+}
+
+class ExerciseLabels {
+  const ExerciseLabels(this.es, this.en, this.de);
+  final String es;
+  final String en;
+  final String de;
+  String localized(String code) => switch (code) {
+    'en' => en,
+    'de' => de,
+    _ => es,
+  };
+  String get searchText => '$es $en $de';
 }

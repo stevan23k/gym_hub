@@ -2,6 +2,7 @@ import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:gym_hub/l10n/localization.dart';
 import 'package:gym_hub/ruta/app_tabs.dart';
 
 /// Barra de navegación flotante (tipo dock).
@@ -199,10 +200,10 @@ class _DockItemState extends State<_DockItem> {
     return Semantics(
       button: true,
       selected: selected,
-      label: widget.tab.label,
+      label: widget.tab.label(context.l10n),
       excludeSemantics: true,
       child: Tooltip(
-        message: widget.tab.label,
+        message: widget.tab.label(context.l10n),
         excludeFromSemantics: true,
         waitDuration: const Duration(milliseconds: 450),
         child: FocusableActionDetector(
@@ -301,7 +302,7 @@ class _DockItemState extends State<_DockItem> {
                         child: Padding(
                           padding: const EdgeInsets.only(left: 8, right: 2),
                           child: Text(
-                            widget.tab.label,
+                            widget.tab.label(context.l10n),
                             maxLines: 1,
                             softWrap: false,
                             overflow: TextOverflow.fade,

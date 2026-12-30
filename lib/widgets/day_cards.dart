@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
+import 'package:gym_hub/l10n/localization.dart';
 import 'package:gym_hub/models/day_progress.dart';
 import 'package:gym_hub/ruta/app_transitions.dart';
 
@@ -147,7 +148,7 @@ class _DayCardState extends State<DayCard> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        widget.day,
+                        context.l10n.day(widget.day),
                         style: TextStyle(
                           fontSize: 30,
                           color: labelColor,
@@ -157,7 +158,9 @@ class _DayCardState extends State<DayCard> {
                       ),
                       if (widget.isRestDay)
                         Text(
-                          isToday ? 'Hoy · Descanso' : 'Día de descanso',
+                          isToday
+                              ? context.l10n.dayCardRestToday
+                              : context.l10n.dayCardRest,
                           style: TextStyle(
                             fontSize: 13,
                             color: labelColor.withValues(alpha: 0.9),

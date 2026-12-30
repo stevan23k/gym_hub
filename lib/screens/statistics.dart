@@ -5,9 +5,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:go_router/go_router.dart';
 import 'package:gym_hub/constants.dart';
+import 'package:gym_hub/l10n/localization.dart';
 import 'package:gym_hub/models/exercise_enums.dart';
 import 'package:gym_hub/models/workout_stats.dart';
 import 'package:gym_hub/ruta/rutas.dart';
+import 'package:gym_hub/services/exercise_service.dart';
 import 'package:gym_hub/services/local_database.dart';
 import 'package:gym_hub/services/statistics_service.dart';
 import 'package:gym_hub/services/sync_service.dart';
@@ -124,11 +126,9 @@ class _StatisticsScreenState extends State<StatisticsScreen>
     if (_error != null && _stats == null) {
       return _StatusView(
         icon: LucideIcons.database,
-        title: 'No pudimos leer tus datos',
-        message:
-            'Revisá tu conexión e intentá de nuevo. Tus entrenamientos siguen '
-            'guardados en este dispositivo.',
-        actionLabel: 'Reintentar',
+        title: context.l10n.statsReadErrorTitle,
+        message: context.l10n.statsReadErrorMessage,
+        actionLabel: context.l10n.statsRetry,
         actionIcon: LucideIcons.refresh_cw,
         onAction: () => _cargar(),
       );
@@ -142,11 +142,9 @@ class _StatisticsScreenState extends State<StatisticsScreen>
     if (!stats.hasData) {
       return _StatusView(
         icon: LucideIcons.chart_no_axes_column,
-        title: 'Todavía no hay estadísticas',
-        message:
-            'Completá ejercicios desde tus rutinas y acá vas a ver tu racha, '
-            'tu constancia y los músculos que más trabajás.',
-        actionLabel: 'Ir a entrenar',
+        title: context.l10n.statsEmptyTitle,
+        message: context.l10n.statsEmptyMessage,
+        actionLabel: context.l10n.statsGoTrain,
         actionIcon: LucideIcons.dumbbell,
         onAction: () => context.go(Rutas.inicio),
       );
@@ -278,13 +276,15 @@ class _HeroCard extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(width: 10),
-                      Text(
-                        'Racha actual',
-                        style: TextStyle(
-                          color: onPrimary,
-                          fontSize: 14,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 0.1,
+                      Expanded(
+                        child: Text(
+                          context.l10n.statsCurrentStreak,
+                          style: TextStyle(
+                            color: onPrimary,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 0.1,
+                          ),
                         ),
                       ),
                     ],
@@ -307,7 +307,7 @@ class _HeroCard extends StatelessWidget {
                       Padding(
                         padding: const EdgeInsets.only(bottom: 6),
                         child: Text(
-                          stats.currentStreak == 1 ? 'día' : 'días',
+                          context.l10n.daysWord(stats.currentStreak),
                           style: TextStyle(
                             color: onPrimary.withValues(alpha: 0.9),
                             fontSize: 17,
@@ -319,7 +319,7 @@ class _HeroCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    _mensajeRacha(stats),
+                    _mensajeRacha(context, stats),
                     style: TextStyle(
                       color: onPrimary.withValues(alpha: 0.9),
                       fontSize: 13.5,
@@ -333,12 +333,15 @@ class _HeroCard extends StatelessWidget {
                     children: [
                       _HeroPill(
                         icon: LucideIcons.trophy,
-                        label: 'Mejor racha',
-                        value: '${stats.bestStreak} días',
+                        label: context.l10n.statsBestStreak,
+                        value: context.l10n.statsBestStreakValue(
+                          stats.bestStreak.toString(),
+                          context.l10n.daysWord(stats.bestStreak),
+                        ),
                       ),
                       _HeroPill(
                         icon: LucideIcons.calendar_check,
-                        label: 'Días activos',
+                        label: context.l10n.statsActiveDays,
                         value: '${stats.activeDays}',
                       ),
                     ],
@@ -352,20 +355,22 @@ class _HeroCard extends StatelessWidget {
     );
   }
 
-  String _mensajeRacha(WorkoutStats stats) {
+  String _mensajeRacha(BuildContext context, WorkoutStats stats) {
     if (stats.currentStreak == 0) {
       return stats.bestStreak > 0
-          ? 'Tu mejor racha fue de ${stats.bestStreak} '
-                '${stats.bestStreak == 1 ? 'día' : 'días'}. Empezá hoy una nueva.'
-          : 'Completá un ejercicio hoy para empezar tu racha.';
+          ? context.l10n.statsStreakBestPast(
+              stats.bestStreak.toString(),
+              context.l10n.daysWord(stats.bestStreak),
+            )
+          : context.l10n.statsStreakStart;
     }
     if (stats.currentStreak == stats.bestStreak) {
-      return '¡Estás en tu mejor racha! Seguí así.';
+      return context.l10n.statsStreakBestNow;
     }
     if (stats.currentStreak >= 3) {
-      return 'Buen ritmo: llevás ${stats.currentStreak} días seguidos.';
+      return context.l10n.statsStreakGood(stats.currentStreak.toString());
     }
-    return 'Ya arrancaste. Un día más y la racha crece.';
+    return context.l10n.statsStreakStarted;
   }
 }
 
@@ -439,37 +444,37 @@ class _MetricGrid extends StatelessWidget {
       _Metrica(
         icon: LucideIcons.calendar_check,
         value: '${stats.activeDays}',
-        label: 'Días entrenados',
+        label: context.l10n.statsMetricDaysTrained,
         accent: scheme.primary,
       ),
       _Metrica(
         icon: LucideIcons.dumbbell,
         value: '${stats.totalCompleted}',
-        label: 'Ejercicios completados',
+        label: context.l10n.statsMetricExercisesCompleted,
         accent: scheme.secondary,
       ),
       _Metrica(
         icon: LucideIcons.list_checks,
         value: '${stats.distinctExercises}',
-        label: 'Ejercicios distintos',
+        label: context.l10n.statsMetricDistinctExercises,
         accent: scheme.tertiary,
       ),
       _Metrica(
         icon: LucideIcons.trending_up,
         value: stats.averagePerSession.toStringAsFixed(1),
-        label: 'Ejercicios por sesión',
+        label: context.l10n.statsMetricPerSession,
         accent: scheme.primary,
       ),
       _Metrica(
         icon: LucideIcons.target,
         value: '${(stats.consistency * 100).round()}%',
-        label: 'Constancia · 28 días',
+        label: context.l10n.statsMetricConsistency,
         accent: scheme.secondary,
       ),
       _Metrica(
         icon: LucideIcons.calendar_days,
         value: '${stats.thisMonthActiveDays}',
-        label: 'Sesiones este mes',
+        label: context.l10n.statsMetricSessionsMonth,
         accent: scheme.tertiary,
       ),
     ];
@@ -592,8 +597,8 @@ class _HeatmapCard extends StatelessWidget {
 
     return _SectionCard(
       icon: LucideIcons.activity,
-      title: 'Últimas 12 semanas',
-      subtitle: 'Cada columna es una semana de entrenamiento',
+      title: context.l10n.statsHeatmapTitle,
+      subtitle: context.l10n.statsHeatmapSubtitle,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -603,7 +608,7 @@ class _HeatmapCard extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
               Text(
-                'Menos',
+                context.l10n.statsLess,
                 style: TextStyle(fontSize: 10, color: scheme.onSurfaceVariant),
               ),
               const SizedBox(width: 6),
@@ -622,7 +627,7 @@ class _HeatmapCard extends StatelessWidget {
               ],
               const SizedBox(width: 6),
               Text(
-                'Más',
+                context.l10n.statsMore,
                 style: TextStyle(fontSize: 10, color: scheme.onSurfaceVariant),
               ),
             ],
@@ -666,7 +671,7 @@ class _Heatmap extends StatelessWidget {
                       child: Align(
                         alignment: Alignment.centerRight,
                         child: Text(
-                          _inicialDia(i),
+                          context.l10n.weekdayInitials.split(',')[i % 7],
                           style: TextStyle(
                             fontSize: 9,
                             color: scheme.onSurfaceVariant,
@@ -773,8 +778,8 @@ class _WeekdayCard extends StatelessWidget {
 
     return _SectionCard(
       icon: LucideIcons.calendar_days,
-      title: 'Por día de la semana',
-      subtitle: 'Sesiones registradas en cada día',
+      title: context.l10n.statsWeekdayTitle,
+      subtitle: context.l10n.statsWeekdaySubtitle,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -787,7 +792,7 @@ class _WeekdayCard extends StatelessWidget {
                   if (i > 0) const SizedBox(width: 8),
                   Expanded(
                     child: _WeekdayBar(
-                      label: _inicialDia(i),
+                      label: context.l10n.weekdayInitials.split(',')[i % 7],
                       value: stats.weekdays[i].activeDays,
                       maximo: maximo,
                       highlighted: top != null && top.weekday == i + 1,
@@ -805,7 +810,9 @@ class _WeekdayCard extends StatelessWidget {
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text(
-                    'Tu día más activo: ${kDiasSemana[top.weekday - 1]}',
+                    context.l10n.statsTopDay(
+                      context.l10n.day(kDiasSemana[top.weekday - 1]),
+                    ),
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
@@ -927,12 +934,11 @@ class _BodyPartCard extends StatelessWidget {
 
     return _SectionCard(
       icon: LucideIcons.biceps_flexed,
-      title: 'Partes del cuerpo',
-      subtitle: 'Según los ejercicios que completaste',
+      title: context.l10n.statsBodyPartTitle,
+      subtitle: context.l10n.statsBodyPartSubtitle,
       child: visibles.isEmpty
           ? Text(
-              'Cuando completes ejercicios del catálogo vas a ver qué partes '
-              'del cuerpo trabajás más.',
+              context.l10n.statsBodyPartEmpty,
               style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant),
             )
           : Column(
@@ -940,7 +946,9 @@ class _BodyPartCard extends StatelessWidget {
               children: [
                 for (var i = 0; i < visibles.length; i++)
                   _DistributionRow(
-                    label: visibles[i].bodyPart.label,
+                    label: visibles[i].bodyPart.labels.localized(
+                      context.l10n.localeName,
+                    ),
                     value: visibles[i].completed,
                     maximo: maximo,
                     color: _accentFor(scheme, i),
@@ -950,7 +958,9 @@ class _BodyPartCard extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.only(top: 2),
                     child: Text(
-                      'Y ${stats.bodyParts.length - visibles.length} partes más',
+                      context.l10n.statsAndMoreParts(
+                        (stats.bodyParts.length - visibles.length).toString(),
+                      ),
                       style: TextStyle(
                         fontSize: 11,
                         color: scheme.onSurfaceVariant,
@@ -976,12 +986,11 @@ class _MuscleCard extends StatelessWidget {
 
     return _SectionCard(
       icon: LucideIcons.heart_pulse,
-      title: 'Músculos más trabajados',
-      subtitle: '1 punto por músculo principal y 0.5 por secundario',
+      title: context.l10n.statsMuscleTitle,
+      subtitle: context.l10n.statsMuscleSubtitle,
       child: visibles.isEmpty
           ? Text(
-              'Todavía no hay músculos identificados. Completá ejercicios del '
-              'catálogo para verlos acá.',
+              context.l10n.statsMuscleEmpty,
               style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant),
             )
           : Column(
@@ -989,7 +998,9 @@ class _MuscleCard extends StatelessWidget {
               children: [
                 for (var i = 0; i < visibles.length; i++)
                   _DistributionRow(
-                    label: visibles[i].muscle.label,
+                    label: visibles[i].muscle.labels.localized(
+                      context.l10n.localeName,
+                    ),
                     value: visibles[i].score,
                     maximo: maximo,
                     color: _accentFor(scheme, i + 1),
@@ -1013,11 +1024,11 @@ class _ExerciseCard extends StatelessWidget {
 
     return _SectionCard(
       icon: LucideIcons.dumbbell,
-      title: 'Ejercicios más repetidos',
-      subtitle: 'Los que más veces completaste',
+      title: context.l10n.statsExercisesTitle,
+      subtitle: context.l10n.statsExercisesSubtitle,
       child: ejercicios.isEmpty
           ? Text(
-              'Todavía no hay ejercicios identificados en tu historial.',
+              context.l10n.statsExercisesEmpty,
               style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant),
             )
           : Column(
@@ -1064,7 +1075,12 @@ class _ExerciseRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  stat.name,
+                  stat.name == 'Ejercicio personalizado'
+                      ? context.l10n.customExercise
+                      : ExerciseService.displayName(
+                          stat.name,
+                          context.l10n.localeName,
+                        ),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
@@ -1077,7 +1093,7 @@ class _ExerciseRow extends StatelessWidget {
                 if (stat.bodyPart != null) ...[
                   const SizedBox(height: 2),
                   Text(
-                    stat.bodyPart!.label,
+                    stat.bodyPart!.labels.localized(context.l10n.localeName),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
@@ -1120,8 +1136,14 @@ class _FooterNote extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final desde = stats.firstDate == null
-        ? 'Sin historial todavía'
-        : 'Desde el ${DateFormat("d 'de' MMMM 'de' y", 'es').format(stats.firstDate!)}';
+        ? context.l10n.statsFooterNoHistory(stats.totalCompleted.toString())
+        : context.l10n.statsFooterSince(
+            stats.totalCompleted.toString(),
+            DateFormat(
+              context.l10n.dateSincePattern,
+              context.l10n.localeName,
+            ).format(stats.firstDate!),
+          );
 
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
@@ -1130,7 +1152,7 @@ class _FooterNote extends StatelessWidget {
         const SizedBox(width: 6),
         Flexible(
           child: Text(
-            '$desde · ${stats.totalCompleted} ejercicios completados',
+            desde,
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: 11, color: scheme.onSurfaceVariant),
           ),
@@ -1402,11 +1424,6 @@ class _StatusView extends StatelessWidget {
 // ---------------------------------------------------------------------------
 // Utilidades
 // ---------------------------------------------------------------------------
-
-String _inicialDia(int index) {
-  const iniciales = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
-  return iniciales[index % 7];
-}
 
 Color _accentFor(ColorScheme scheme, int index) {
   switch (index % 3) {

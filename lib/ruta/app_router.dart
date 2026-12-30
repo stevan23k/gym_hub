@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:gym_hub/l10n/localization.dart';
 import 'package:gym_hub/models/day.dart';
 import 'package:gym_hub/ruta/app_tabs.dart';
 import 'package:gym_hub/ruta/app_transitions.dart';
@@ -241,7 +242,7 @@ class _RutaInvalidaScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
-        title: const Text('Ruta no disponible'),
+        title: Text(context.l10n.routeUnavailable),
         backgroundColor: scheme.primary,
         foregroundColor: scheme.onPrimary,
       ),
@@ -254,7 +255,7 @@ class _RutaInvalidaScreen extends StatelessWidget {
               Icon(Icons.link_off, size: 54, color: scheme.secondary),
               const SizedBox(height: 16),
               Text(
-                'No pudimos abrir esta pantalla.',
+                context.l10n.routeUnavailableBody,
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 18,
@@ -276,7 +277,7 @@ class _RutaInvalidaScreen extends StatelessWidget {
               const SizedBox(height: 20),
               FilledButton(
                 onPressed: () => context.go(Rutas.inicio),
-                child: const Text('Volver al inicio'),
+                child: Text(context.l10n.routeBackHome),
               ),
             ],
           ),

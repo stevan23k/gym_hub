@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
+import 'package:gym_hub/l10n/localization.dart';
 import 'package:gym_hub/models/exercise.dart';
 import 'package:gym_hub/models/exercise_enums.dart';
 import 'package:gym_hub/models/exercise_summary.dart';
@@ -75,7 +76,9 @@ class ExerciseListTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final equipment = exercise.equipment ?? 'Peso corporal';
+    final equipment =
+        exercise.equipment?.labels.localized(context.l10n.localeName) ??
+        context.l10n.bodyweight;
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
@@ -102,7 +105,7 @@ class ExerciseListTile extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        exercise.nameEs,
+                        exercise.nameFor(context.l10n.localeName),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
@@ -113,7 +116,7 @@ class ExerciseListTile extends StatelessWidget {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        '${exercise.bodyPart} · $equipment',
+                        '${exercise.bodyPart.labels.localized(context.l10n.localeName)} · $equipment',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
@@ -123,7 +126,9 @@ class ExerciseListTile extends StatelessWidget {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        exercise.difficulty,
+                        exercise.difficulty.labels.localized(
+                          context.l10n.localeName,
+                        ),
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
@@ -136,7 +141,7 @@ class ExerciseListTile extends StatelessWidget {
                 if (onPreview != null)
                   IconButton(
                     onPressed: onPreview,
-                    tooltip: 'Vista previa',
+                    tooltip: context.l10n.previewTooltip,
                     icon: Icon(LucideIcons.eye, color: scheme.primary),
                   )
                 else
@@ -162,7 +167,7 @@ Future<bool?> showExercisePreview(
   BuildContext context,
   Exercise exercise, {
   bool allowSelect = true,
-  String actionLabel = 'Usar este ejercicio',
+  String? actionLabel,
 }) {
   return showModalBottomSheet<bool>(
     context: context,
@@ -185,7 +190,7 @@ Future<bool?> showExercisePreviewSummary(
   BuildContext context,
   ExerciseSummary summary, {
   bool allowSelect = true,
-  String actionLabel = 'Usar este ejercicio',
+  String? actionLabel,
 }) {
   return showModalBottomSheet<bool>(
     context: context,
@@ -211,7 +216,7 @@ class _ExercisePreviewLoader extends StatefulWidget {
 
   final ExerciseSummary summary;
   final bool allowSelect;
-  final String actionLabel;
+  final String? actionLabel;
 
   @override
   State<_ExercisePreviewLoader> createState() => _ExercisePreviewLoaderState();
@@ -240,7 +245,7 @@ class _ExercisePreviewLoaderState extends State<_ExercisePreviewLoader> {
                   Icon(Icons.error_outline, size: 42, color: scheme.error),
                   const SizedBox(height: 12),
                   Text(
-                    'No se pudo cargar el ejercicio',
+                    context.l10n.previewLoadError,
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 16,
@@ -260,7 +265,7 @@ class _ExercisePreviewLoaderState extends State<_ExercisePreviewLoader> {
                   const SizedBox(height: 16),
                   TextButton(
                     onPressed: () => Navigator.pop(context),
-                    child: const Text('Cerrar'),
+                    child: Text(context.l10n.close),
                   ),
                 ],
               ),
@@ -295,20 +300,20 @@ class ExercisePreviewSheet extends StatelessWidget {
     super.key,
     required this.exercise,
     this.allowSelect = true,
-    this.actionLabel = 'Usar este ejercicio',
+    this.actionLabel,
   });
 
   final Exercise exercise;
   final bool allowSelect;
-  final String actionLabel;
+  final String? actionLabel;
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final image = exerciseImageAsset(exercise);
     final muscles = [...exercise.primaryMuscles, ...exercise.secondaryMuscles];
-    final instructions = exercise.instructions;
-    final tips = exercise.tips;
+    final instructions = exercise.instructionsFor(context.l10n.localeName);
+    final tips = exercise.tipsFor(context.l10n.localeName);
 
     return SafeArea(
       top: false,
@@ -363,14 +368,15 @@ class ExercisePreviewSheet extends StatelessWidget {
                     ),
                     const SizedBox(height: 18),
                     Text(
-                      exercise.nameEs,
+                      exercise.nameFor(context.l10n.localeName),
                       style: TextStyle(
                         fontSize: 24,
                         fontWeight: FontWeight.bold,
                         color: scheme.primary,
                       ),
                     ),
-                    if (exercise.nameEn != exercise.nameEs) ...[
+                    if (exercise.nameEn !=
+                        exercise.nameFor(context.l10n.localeName)) ...[
                       const SizedBox(height: 2),
                       Text(
                         exercise.nameEn,
@@ -387,26 +393,39 @@ class ExercisePreviewSheet extends StatelessWidget {
                       children: [
                         _MetaChip(
                           icon: LucideIcons.target,
-                          label: exercise.bodyPart.label,
+                          label: exercise.bodyPart.labels.localized(
+                            context.l10n.localeName,
+                          ),
                         ),
                         _MetaChip(
                           icon: LucideIcons.gauge,
-                          label: exercise.difficulty.label,
+                          label: exercise.difficulty.labels.localized(
+                            context.l10n.localeName,
+                          ),
                         ),
                         _MetaChip(
                           icon: LucideIcons.dumbbell,
-                          label: exercise.equipment?.label ?? 'Peso corporal',
+                          label:
+                              exercise.equipment?.labels.localized(
+                                context.l10n.localeName,
+                              ) ??
+                              context.l10n.bodyweight,
                         ),
                         _MetaChip(
                           icon: LucideIcons.layers,
-                          label: exercise.category.label,
+                          label: exercise.category.labels.localized(
+                            context.l10n.localeName,
+                          ),
                         ),
                       ],
                     ),
-                    if (exercise.description.trim().isNotEmpty) ...[
+                    if (exercise
+                        .descriptionFor(context.l10n.localeName)
+                        .trim()
+                        .isNotEmpty) ...[
                       const SizedBox(height: 18),
                       Text(
-                        exercise.description,
+                        exercise.descriptionFor(context.l10n.localeName),
                         style: TextStyle(
                           fontSize: 14,
                           height: 1.4,
@@ -416,7 +435,7 @@ class ExercisePreviewSheet extends StatelessWidget {
                     ],
                     if (muscles.isNotEmpty) ...[
                       const SizedBox(height: 22),
-                      const _SectionTitle('Músculos trabajados'),
+                      _SectionTitle(context.l10n.previewMuscles),
                       const SizedBox(height: 10),
                       Wrap(
                         spacing: 8,
@@ -433,7 +452,9 @@ class ExercisePreviewSheet extends StatelessWidget {
                                 borderRadius: BorderRadius.circular(20),
                               ),
                               child: Text(
-                                muscle.label,
+                                muscle.labels.localized(
+                                  context.l10n.localeName,
+                                ),
                                 style: TextStyle(
                                   fontSize: 12,
                                   fontWeight: FontWeight.w600,
@@ -446,7 +467,7 @@ class ExercisePreviewSheet extends StatelessWidget {
                     ],
                     if (instructions.isNotEmpty) ...[
                       const SizedBox(height: 22),
-                      const _SectionTitle('Cómo hacerlo'),
+                      _SectionTitle(context.l10n.previewHowTo),
                       const SizedBox(height: 10),
                       for (var i = 0; i < instructions.length; i++)
                         Padding(
@@ -488,7 +509,7 @@ class ExercisePreviewSheet extends StatelessWidget {
                     ],
                     if (tips.isNotEmpty) ...[
                       const SizedBox(height: 12),
-                      const _SectionTitle('Consejos'),
+                      _SectionTitle(context.l10n.previewTips),
                       const SizedBox(height: 10),
                       for (final tip in tips)
                         Padding(
@@ -524,7 +545,7 @@ class ExercisePreviewSheet extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.fromLTRB(24, 4, 24, 16),
                 child: CustomButton(
-                  text: actionLabel,
+                  text: actionLabel ?? context.l10n.previewAction,
                   onPressed: () => Navigator.pop(context, true),
                 ),
               ),

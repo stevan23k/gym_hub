@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:gym_hub/models/exercise.dart';
+import 'package:gym_hub/models/exercise_filters.dart';
 import 'package:gym_hub/models/exercise_summary.dart';
 
 /// Catálogo de ejercicios con carga diferida.
@@ -14,6 +15,7 @@ class ExerciseService {
   static const String _asset = 'assets/exercises.json';
 
   static String? _raw;
+  static Map<String, ExerciseSummary> _byName = const {};
   static List<ExerciseSummary>? _indice;
   static Map<String, _RangoEjercicio> _rangos = const {};
   static final Map<String, Exercise> _detalles = {};
@@ -46,6 +48,12 @@ class ExerciseService {
     _raw = raw;
     _indice = List<ExerciseSummary>.of(indexado.resumenes)
       ..sort((a, b) => a.normalizedNameEs.compareTo(b.normalizedNameEs));
+    // Las rutinas existentes usan el nombre en español como clave.
+    _byName = {
+      for (final item in all) item.normalizedNameDe.trim(): item,
+      for (final item in all) item.normalizedNameEn.trim(): item,
+      for (final item in all) item.normalizedNameEs.trim(): item,
+    };
     _rangos = {for (final rango in indexado.rangos) rango.id: rango};
   }
 
@@ -68,17 +76,23 @@ class ExerciseService {
     return exercise;
   }
 
-  /// Busca por nombre (español o inglés), parte del cuerpo, músculos, equipo,
+  /// Busca por nombre (español, inglés o alemán), parte del cuerpo, músculos, equipo,
   /// categoría, dificultad y etiquetas. Los nombres que coinciden al inicio
   /// aparecen primero.
-  static List<ExerciseSummary> search(String query) {
+  static List<ExerciseSummary> search(
+    String query, {
+    ExerciseFilters? filters,
+  }) {
     final normalized = normalizeExerciseText(query).trim();
-    if (normalized.isEmpty) return all;
+    final filtered = filters != null && filters.count > 0;
+    if (normalized.isEmpty && !filtered) return all;
+    final candidates = filtered ? all.where(filters.matches) : all;
+    if (normalized.isEmpty) return candidates.toList();
 
     final tokens = normalized.split(RegExp(r'\s+'));
     final matches = <_ScoredExercise>[];
 
-    for (final exercise in _indice ?? const <ExerciseSummary>[]) {
+    for (final exercise in candidates) {
       if (!tokens.every((token) => exercise.searchText.contains(token))) {
         continue;
       }
@@ -88,6 +102,7 @@ class ExerciseService {
           _score(
             exercise.normalizedNameEs,
             exercise.normalizedNameEn,
+            exercise.normalizedNameDe,
             normalized,
           ),
         ),
@@ -103,25 +118,23 @@ class ExerciseService {
     return matches.map((match) => match.exercise).toList();
   }
 
-  /// Devuelve el ejercicio cuyo nombre en español coincide exactamente con
+  static String displayName(String name, String code) =>
+      code == 'es' ? name : findByName(name)?.nameFor(code) ?? name;
+
+  /// Devuelve el ejercicio cuyo nombre coincide exactamente con
   /// [name], ignorando acentos y mayúsculas.
   static ExerciseSummary? findByName(String name) {
     final normalized = normalizeExerciseText(name).trim();
     if (normalized.isEmpty) return null;
-    for (final exercise in _indice ?? const <ExerciseSummary>[]) {
-      if (exercise.normalizedNameEs.trim() == normalized) return exercise;
-    }
-    return null;
+    return _byName[normalized];
   }
 
-  static int _score(String nameEs, String nameEn, String query) {
-    if (nameEs == query) return 0;
-    if (nameEs.startsWith(query)) return 1;
-    if (nameEs.contains(query)) return 2;
-    if (nameEn == query) return 3;
-    if (nameEn.startsWith(query)) return 4;
-    if (nameEn.contains(query)) return 5;
-    return 6;
+  static int _score(String nameEs, String nameEn, String nameDe, String query) {
+    final names = [nameEs, nameEn, nameDe];
+    if (names.contains(query)) return 0;
+    if (names.any((name) => name.startsWith(query))) return 1;
+    if (names.any((name) => name.contains(query))) return 2;
+    return 3;
   }
 }
 

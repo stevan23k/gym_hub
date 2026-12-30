@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:gym_hub/constants.dart';
+import 'package:gym_hub/l10n/localization.dart';
 import 'package:gym_hub/models/day_progress.dart';
 import 'package:gym_hub/services/calendar_service.dart';
 import 'package:gym_hub/services/firebase_paths.dart';
@@ -23,8 +24,12 @@ class _CalendarScreenState extends State<CalendarScreen> {
   bool _mismoDia(DateTime a, DateTime b) =>
       a.year == b.year && a.month == b.month && a.day == b.day;
 
-  String get _tituloMes =>
-      _capitalizar(DateFormat('MMMM yyyy', 'es').format(_mes));
+  String get _tituloMes => _capitalizar(
+    DateFormat(
+      context.l10n.dateMonthYearPattern,
+      context.l10n.localeName,
+    ).format(_mes),
+  );
 
   /// Semanas completas (lunes a domingo) que cubren el mes mostrado.
   List<DateTime> get _celdas {
@@ -59,7 +64,10 @@ class _CalendarScreenState extends State<CalendarScreen> {
   void _mostrarDetalle(DayProgress progreso, DateTime fecha) {
     final scheme = Theme.of(context).colorScheme;
     final titulo = _capitalizar(
-      DateFormat("EEEE d 'de' MMMM", 'es').format(fecha),
+      DateFormat(
+        context.l10n.dateFullPattern,
+        context.l10n.localeName,
+      ).format(fecha),
     );
 
     showModalBottomSheet<void>(
@@ -121,10 +129,13 @@ class _CalendarScreenState extends State<CalendarScreen> {
             const SizedBox(height: 14),
             Text(
               progreso.isRestDay && !progreso.isTrained
-                  ? 'Día de descanso.'
+                  ? context.l10n.calendarRestDayDetail
                   : (progreso.total == 0
-                        ? 'No hay rutina cargada para este día.'
-                        : '${progreso.completed} de ${progreso.total} ejercicios completados'),
+                        ? context.l10n.calendarNoRoutine
+                        : context.l10n.calendarCompletedOf(
+                            progreso.completed.toString(),
+                            progreso.total.toString(),
+                          )),
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: 15, color: scheme.onSurfaceVariant),
             ),
@@ -133,8 +144,8 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 padding: const EdgeInsets.only(top: 8),
                 child: Text(
                   progreso.isRestDay
-                      ? 'Descanso programado.'
-                      : 'Sin actividad registrada.',
+                      ? context.l10n.calendarScheduledRest
+                      : context.l10n.calendarNoActivityRegistered,
                   textAlign: TextAlign.center,
                   style: TextStyle(fontSize: 13, color: scheme.outline),
                 ),
@@ -171,7 +182,10 @@ class _CalendarScreenState extends State<CalendarScreen> {
               ),
               Row(
                 children: [
-                  TextButton(onPressed: _irHoy, child: const Text('Hoy')),
+                  TextButton(
+                    onPressed: _irHoy,
+                    child: Text(context.l10n.calendarToday),
+                  ),
                   IconButton(
                     icon: const Icon(Icons.chevron_right),
                     color: scheme.primary,
@@ -196,7 +210,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   child: Padding(
                     padding: const EdgeInsets.all(24),
                     child: Text(
-                      'Error al cargar el calendario: ${snapshot.error}',
+                      context.l10n.calendarLoadError(snapshot.error.toString()),
                       textAlign: TextAlign.center,
                       style: TextStyle(color: scheme.error),
                     ),
@@ -253,7 +267,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                               Expanded(
                                 child: _Stat(
                                   valor: '${entrenados.length}',
-                                  etiqueta: 'días entrenados',
+                                  etiqueta: context.l10n.calendarDaysTrained,
                                 ),
                               ),
                               Container(
@@ -264,7 +278,8 @@ class _CalendarScreenState extends State<CalendarScreen> {
                               Expanded(
                                 child: _Stat(
                                   valor: '${(promedio * 100).round()}%',
-                                  etiqueta: 'cumplimiento promedio',
+                                  etiqueta:
+                                      context.l10n.calendarAverageCompletion,
                                 ),
                               ),
                             ],
@@ -288,15 +303,10 @@ class _CalendarScreenState extends State<CalendarScreen> {
                             children: [
                               Row(
                                 children: [
-                                  for (final letra in [
-                                    'L',
-                                    'M',
-                                    'M',
-                                    'J',
-                                    'V',
-                                    'S',
-                                    'D',
-                                  ])
+                                  for (final letra
+                                      in context.l10n.weekdayInitials.split(
+                                        ',',
+                                      ))
                                     Expanded(
                                       child: Center(
                                         child: Text(
@@ -453,7 +463,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                             Icon(Icons.circle, size: 10, color: scheme.primary),
                             const SizedBox(width: 6),
                             Text(
-                              'Entrenamiento',
+                              context.l10n.calendarWorkout,
                               style: TextStyle(
                                 fontSize: 12,
                                 color: scheme.onSurfaceVariant,
@@ -467,7 +477,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                             ),
                             const SizedBox(width: 6),
                             Text(
-                              'Sin actividad',
+                              context.l10n.calendarNoActivity,
                               style: TextStyle(
                                 fontSize: 12,
                                 color: scheme.onSurfaceVariant,

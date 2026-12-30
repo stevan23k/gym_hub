@@ -118,6 +118,7 @@
   "mediaNext": "Next",
   "semanticsDay": "Day",
   "semanticsMusic": "Music",
+  "mediaPermissionError": "Could not open notification access settings.",
   "mediaReadError": "Could not read the playing music.",
   "mediaConnectError": "Could not connect to the music app.",
   "dayCardRestToday": "Today · Rest",
@@ -507,5 +508,24 @@
   },
   "routeUnavailable": "Page unavailable",
   "routeUnavailableBody": "We could not open this screen.",
-  "routeBackHome": "Back to home"
+  "routeBackHome": "Back to home",
+  "filtersTitle": "Filters",
+  "filtersClear": "Clear filters",
+  "filtersPart": "Body area",
+  "filtersMuscles": "Muscles",
+  "filtersPrimary": "Primary muscles only",
+  "filtersEquipment": "Equipment",
+  "filtersGoal": "Goal",
+  "filtersCategory": "Exercise type",
+  "filtersLevel": "Difficulty",
+  "filtersShow": "Show results ({count})",
+  "filtersFind": "Search options",
+  "filtersNone": "No matching options",
+  "@filtersShow": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

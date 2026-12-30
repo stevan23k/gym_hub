@@ -1,4 +1,5 @@
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:gym_hub/l10n/localization.dart';
 
 class AuthService {
   static FirebaseAuth get _auth => FirebaseAuth.instance;
@@ -29,27 +30,27 @@ class AuthService {
 
   static Future<void> cerrarSesion() => _auth.signOut();
 
-  static String mensajeError(FirebaseAuthException e) {
+  static String mensajeError(FirebaseAuthException e, AppLocalizations l) {
     switch (e.code) {
       case 'invalid-email':
-        return 'El correo electrónico no es válido.';
+        return l.authInvalidEmail;
       case 'email-already-in-use':
-        return 'Ya existe una cuenta con este correo.';
+        return l.authEmailInUse;
       case 'weak-password':
-        return 'La contraseña debe tener al menos 6 caracteres.';
+        return l.authWeakPassword;
       case 'user-not-found':
-        return 'No existe una cuenta con este correo.';
+        return l.authUserNotFound;
       case 'wrong-password':
       case 'invalid-credential':
-        return 'Correo o contraseña incorrectos.';
+        return l.authWrongPassword;
       case 'too-many-requests':
-        return 'Demasiados intentos. Intenta de nuevo más tarde.';
+        return l.authTooManyRequests;
       case 'network-request-failed':
-        return 'Sin conexión. Revisa tu internet e intenta de nuevo.';
+        return l.authNetworkError;
       case 'operation-not-allowed':
-        return 'El acceso con correo no está habilitado en Firebase.';
+        return l.authOperationNotAllowed;
       default:
-        return e.message ?? 'Ocurrió un error. Intenta de nuevo.';
+        return l.errorGeneric;
     }
   }
 }

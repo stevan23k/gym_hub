@@ -102,10 +102,26 @@ class Exercise {
   final double met;
   final ExerciseImages images;
 
-  String get name => nameEs;
-  String get description => descriptionEs;
-  List<String> get instructions => instructionsEs;
-  List<String> get tips => tipsEs;
+  String nameFor(String code) => switch (code) {
+    'en' => nameEn,
+    'de' => nameDe,
+    _ => nameEs,
+  };
+  String descriptionFor(String code) => switch (code) {
+    'en' => descriptionEn,
+    'de' => descriptionDe,
+    _ => descriptionEs,
+  };
+  List<String> instructionsFor(String code) => switch (code) {
+    'en' => instructionsEn,
+    'de' => instructionsDe,
+    _ => instructionsEs,
+  };
+  List<String> tipsFor(String code) => switch (code) {
+    'en' => tipsEn,
+    'de' => tipsDe,
+    _ => tipsEs,
+  };
   String? get equipmentAsset => equipment?.imageAsset;
 
   Map<String, dynamic> toJson() => {
