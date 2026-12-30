@@ -402,6 +402,8 @@
       }
     }
   },
+  "previewStart": "Inicio",
+  "previewEnd": "Final",
   "previewTooltip": "Vista previa",
   "previewAction": "Usar este ejercicio",
   "previewLoadError": "No se pudo cargar el ejercicio",

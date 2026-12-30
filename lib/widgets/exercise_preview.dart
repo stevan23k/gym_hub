@@ -310,7 +310,6 @@ class ExercisePreviewSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final image = exerciseImageAsset(exercise);
     final muscles = [...exercise.primaryMuscles, ...exercise.secondaryMuscles];
     final instructions = exercise.instructionsFor(context.l10n.localeName);
     final tips = exercise.tipsFor(context.l10n.localeName);
@@ -339,32 +338,9 @@ class ExercisePreviewSheet extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(24),
-                      child: AspectRatio(
-                        aspectRatio: 16 / 10,
-                        child: image == null
-                            ? Container(
-                                color: scheme.primary.withValues(alpha: 0.06),
-                                child: Icon(
-                                  LucideIcons.dumbbell,
-                                  size: 64,
-                                  color: scheme.secondary,
-                                ),
-                              )
-                            : Image.asset(
-                                image,
-                                fit: BoxFit.cover,
-                                errorBuilder: (_, _, _) => Container(
-                                  color: scheme.primary.withValues(alpha: 0.06),
-                                  child: Icon(
-                                    LucideIcons.dumbbell,
-                                    size: 64,
-                                    color: scheme.secondary,
-                                  ),
-                                ),
-                              ),
-                      ),
+                    _ExercisePositions(
+                      key: ValueKey(exercise.id),
+                      exercise: exercise,
                     ),
                     const SizedBox(height: 18),
                     Text(
@@ -607,6 +583,78 @@ class _SectionTitle extends StatelessWidget {
         fontWeight: FontWeight.bold,
         color: scheme.primary,
       ),
+    );
+  }
+}
+
+class _ExercisePositions extends StatefulWidget {
+  const _ExercisePositions({super.key, required this.exercise});
+  final Exercise exercise;
+
+  @override
+  State<_ExercisePositions> createState() => _ExercisePositionsState();
+}
+
+class _ExercisePositionsState extends State<_ExercisePositions> {
+  bool _end = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final exercise = widget.exercise;
+    final images = exercise.images;
+    final paired = images.startAsset != null && images.peakAsset != null;
+    final l = context.l10n;
+    final scheme = Theme.of(context).colorScheme;
+    final name = exercise.nameFor(l.localeName);
+    final placeholder = Icon(
+      LucideIcons.dumbbell,
+      size: 64,
+      color: scheme.secondary,
+    );
+    Widget frame(String? asset, String description) => asset == null
+        ? placeholder
+        : Image.asset(
+            asset,
+            fit: BoxFit.contain,
+            semanticLabel: description,
+            errorBuilder: (_, _, _) => placeholder,
+          );
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ClipRRect(
+          borderRadius: BorderRadius.circular(24),
+          child: ColoredBox(
+            color: scheme.surfaceContainerLow,
+            child: AspectRatio(
+              aspectRatio: 16 / 10,
+              child: paired
+                  ? IndexedStack(
+                      index: _end ? 1 : 0,
+                      sizing: StackFit.expand,
+                      children: [
+                        frame(images.startAsset, '$name · ${l.previewStart}'),
+                        frame(images.peakAsset, '$name · ${l.previewEnd}'),
+                      ],
+                    )
+                  : frame(exerciseImageAsset(exercise), name),
+            ),
+          ),
+        ),
+        if (paired) ...[
+          const SizedBox(height: 12),
+          SegmentedButton<bool>(
+            segments: [
+              ButtonSegment(value: false, label: Text(l.previewStart)),
+              ButtonSegment(value: true, label: Text(l.previewEnd)),
+            ],
+            selected: {_end},
+            onSelectionChanged: (selection) =>
+                setState(() => _end = selection.single),
+          ),
+        ],
+      ],
     );
   }
 }

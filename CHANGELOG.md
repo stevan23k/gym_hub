@@ -1,3 +1,8 @@
+## [1.7.0+13] - 2026-12-29
+### Agregado
+- En la vista previa de 467 ejercicios puedes alternar entre la posición inicial y la final desde el buscador o desde tu rutina.
+- Las ilustraciones se muestran completas para que puedas ver la postura y el equipo.
+
 ## [1.6.0+12] - 2026-12-29
 ### Agregado
 - En Configuración puedes elegir español, inglés o alemán. El cambio se aplica al instante y se guarda en el dispositivo.

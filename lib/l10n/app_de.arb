@@ -402,6 +402,8 @@
       }
     }
   },
+  "previewStart": "Start",
+  "previewEnd": "Ende",
   "previewTooltip": "Vorschau",
   "previewAction": "Diese Übung verwenden",
   "previewLoadError": "Übung konnte nicht geladen werden",
