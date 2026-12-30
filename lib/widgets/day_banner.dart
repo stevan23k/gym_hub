@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:audio_control/media_info.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
+import 'package:gym_hub/l10n/localization.dart';
 import 'package:gym_hub/services/media_service.dart';
 import 'package:gym_hub/services/streak_service.dart';
 import 'package:intl/intl.dart';
@@ -211,12 +212,10 @@ class _MediaPage extends StatelessWidget {
           animation: service,
           builder: (context, _) {
             if (!service.isSupported) {
-              return const _MediaMessage(
+              return _MediaMessage(
                 icon: LucideIcons.headphones,
-                title: 'Solo disponible en Android',
-                subtitle:
-                    'El control de música de otras apps no está disponible '
-                    'en esta plataforma.',
+                title: context.l10n.mediaAndroidOnly,
+                subtitle: context.l10n.mediaAndroidOnlySubtitle,
               );
             }
 
@@ -256,7 +255,7 @@ class _AccessPrompt extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Controla tu música',
+                context.l10n.mediaControlTitle,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
@@ -267,8 +266,7 @@ class _AccessPrompt extends StatelessWidget {
               ),
               const SizedBox(height: 3),
               Text(
-                'Permite el acceso a notificaciones para controlar Spotify, '
-                'YouTube Music y más.',
+                context.l10n.mediaControlSubtitle,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
@@ -304,7 +302,7 @@ class _AccessPrompt extends StatelessWidget {
                 fontSize: 13,
               ),
             ),
-            child: const Text('Activar'),
+            child: Text(context.l10n.mediaActivate),
           ),
       ],
     );
@@ -319,11 +317,15 @@ class _NoSession extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = _BannerColors.of(context);
-    final subtitle =
-        service.error ??
+    final subtitle = switch (service.error) {
+      MediaFailure.permission => context.l10n.mediaPermissionError,
+      MediaFailure.read => context.l10n.mediaReadError,
+      MediaFailure.connect => context.l10n.mediaConnectError,
+      null =>
         (service.isRefreshing
-            ? 'Buscando sesiones activas…'
-            : 'Reproduce algo en otra app para controlarlo aquí.');
+            ? context.l10n.mediaSearching
+            : context.l10n.mediaPlaySomething),
+    };
 
     return Row(
       children: [
@@ -335,7 +337,7 @@ class _NoSession extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Sin música en reproducción',
+                context.l10n.mediaNoSessionTitle,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
@@ -361,7 +363,7 @@ class _NoSession extends StatelessWidget {
         const SizedBox(width: 8),
         IconButton(
           onPressed: service.isRefreshing ? null : service.refresh,
-          tooltip: 'Actualizar',
+          tooltip: context.l10n.mediaRefresh,
           icon: service.isRefreshing
               ? SizedBox(
                   width: 18,
@@ -396,7 +398,7 @@ class _NowPlaying extends StatelessWidget {
     final album = info.album?.trim();
 
     final playingTitle = (title == null || title.isEmpty)
-        ? 'Reproduciendo'
+        ? context.l10n.mediaPlaying
         : title;
     final subtitle = <String?>[
       artist,
@@ -424,7 +426,7 @@ class _NowPlaying extends StatelessWidget {
               ),
               const SizedBox(height: 1),
               Text(
-                subtitle.isEmpty ? 'Música de otra app' : subtitle,
+                subtitle.isEmpty ? context.l10n.mediaOtherApp : subtitle,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
@@ -437,7 +439,7 @@ class _NowPlaying extends StatelessWidget {
                 children: [
                   _MediaButton(
                     icon: LucideIcons.skip_back,
-                    label: 'Anterior',
+                    label: context.l10n.mediaPrevious,
                     onPressed: service.previous,
                   ),
                   const SizedBox(width: 4),
@@ -445,7 +447,9 @@ class _NowPlaying extends StatelessWidget {
                     icon: service.isPlaying
                         ? LucideIcons.pause
                         : LucideIcons.play,
-                    label: service.isPlaying ? 'Pausar' : 'Reproducir',
+                    label: service.isPlaying
+                        ? context.l10n.mediaPause
+                        : context.l10n.mediaPlay,
                     filled: true,
                     busy: service.isBusy,
                     onPressed: service.isBusy ? null : service.togglePlayback,
@@ -453,7 +457,7 @@ class _NowPlaying extends StatelessWidget {
                   const SizedBox(width: 4),
                   _MediaButton(
                     icon: LucideIcons.skip_forward,
-                    label: 'Siguiente',
+                    label: context.l10n.mediaNext,
                     onPressed: service.next,
                   ),
                 ],
@@ -636,7 +640,9 @@ class _PageIndicator extends StatelessWidget {
         for (var index = 0; index < 2; index++)
           Semantics(
             button: true,
-            label: index == 0 ? 'Día' : 'Música',
+            label: index == 0
+                ? context.l10n.semanticsDay
+                : context.l10n.semanticsMusic,
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
               onTap: () => onSelected(index),

@@ -118,6 +118,7 @@
   "mediaNext": "Next",
   "semanticsDay": "Day",
   "semanticsMusic": "Music",
+  "mediaPermissionError": "Could not open notification access settings.",
   "mediaReadError": "Could not read the playing music.",
   "mediaConnectError": "Could not connect to the music app.",
   "dayCardRestToday": "Today · Rest",

@@ -1,6 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:gym_hub/l10n/localization.dart';
 import 'package:gym_hub/ruta/rutas.dart';
 import 'package:gym_hub/services/auth_service.dart';
 import 'package:gym_hub/widgets/custom_button.dart';
@@ -33,7 +34,7 @@ class _LoginScreenState extends State<LoginScreen> {
     final password = _passwordController.text;
 
     if (email.isEmpty || password.isEmpty) {
-      setState(() => _error = 'Ingresa tu correo y contraseña.');
+      setState(() => _error = context.l10n.errorFillEmailPassword);
       return;
     }
 
@@ -48,10 +49,10 @@ class _LoginScreenState extends State<LoginScreen> {
       context.go(Rutas.inicio);
     } on FirebaseAuthException catch (e) {
       if (!mounted) return;
-      setState(() => _error = AuthService.mensajeError(e));
+      setState(() => _error = AuthService.mensajeError(e, context.l10n));
     } catch (_) {
       if (!mounted) return;
-      setState(() => _error = 'Ocurrió un error. Intenta de nuevo.');
+      setState(() => _error = context.l10n.errorGeneric);
     } finally {
       if (mounted) {
         setState(() => _cargando = false);
@@ -74,7 +75,7 @@ class _LoginScreenState extends State<LoginScreen> {
               Icon(Icons.fitness_center, size: 72, color: scheme.primary),
               const SizedBox(height: 16),
               Text(
-                'Pulse',
+                context.l10n.appName,
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 32,
@@ -83,20 +84,20 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
               ),
               Text(
-                'Inicia sesión para continuar',
+                context.l10n.loginTitle,
                 textAlign: TextAlign.center,
                 style: TextStyle(fontSize: 16, color: scheme.onSurfaceVariant),
               ),
               const SizedBox(height: 40),
               CustomTextField(
                 controller: _emailController,
-                label: 'Correo electrónico',
+                label: context.l10n.loginEmail,
                 keyboardType: TextInputType.emailAddress,
               ),
               const SizedBox(height: 16),
               CustomTextField(
                 controller: _passwordController,
-                label: 'Contraseña',
+                label: context.l10n.loginPassword,
                 obscureText: !_verPassword,
                 suffixIcon: IconButton(
                   icon: Icon(
@@ -104,8 +105,8 @@ class _LoginScreenState extends State<LoginScreen> {
                     color: scheme.primary,
                   ),
                   tooltip: _verPassword
-                      ? 'Ocultar contraseña'
-                      : 'Ver contraseña',
+                      ? context.l10n.loginHidePassword
+                      : context.l10n.loginShowPassword,
                   onPressed: () => setState(() => _verPassword = !_verPassword),
                 ),
               ),
@@ -119,7 +120,9 @@ class _LoginScreenState extends State<LoginScreen> {
                 const SizedBox(height: 12),
               ],
               CustomButton(
-                text: _cargando ? 'Iniciando sesión...' : 'Iniciar sesión',
+                text: _cargando
+                    ? context.l10n.loginSubmitting
+                    : context.l10n.loginSubmit,
                 onPressed: _cargando ? () {} : _iniciarSesion,
               ),
               const SizedBox(height: 12),
@@ -127,12 +130,12 @@ class _LoginScreenState extends State<LoginScreen> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text(
-                    '¿No tienes cuenta?',
+                    context.l10n.loginNoAccount,
                     style: TextStyle(color: scheme.onSurfaceVariant),
                   ),
                   TextButton(
                     onPressed: () => context.push(Rutas.registro),
-                    child: const Text('Regístrate'),
+                    child: Text(context.l10n.loginRegisterLink),
                   ),
                 ],
               ),

@@ -1,3 +1,8 @@
+## [1.5.0+11] - 2026-12-29
+### Agregado
+- En Configuración puedes elegir español, inglés o alemán. El cambio se aplica al instante y se guarda en el dispositivo.
+- El calendario, las estadísticas y el catálogo de ejercicios se muestran en el idioma elegido.
+
 ## [1.4.1+10] - 2026-12-29
 ### Notas de despliegue
 - Versión de prueba para validar la sincronización del APK más reciente en la web.

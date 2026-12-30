@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:gym_hub/l10n/localization.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Opciones de aspecto disponibles en la app.
@@ -16,32 +17,30 @@ enum AppThemeOption {
   love,
   mint;
 
-  String get label => switch (this) {
-    AppThemeOption.light => 'Claro',
-    AppThemeOption.dark => 'Oscuro',
-    AppThemeOption.ocean => 'Océano',
-    AppThemeOption.forest => 'Bosque',
-    AppThemeOption.sunset => 'Atardecer',
-    AppThemeOption.lavender => 'Lavanda',
-    AppThemeOption.discord => 'Discord',
-    AppThemeOption.rose => 'Rose',
-    AppThemeOption.love => 'Love',
-    AppThemeOption.mint => 'Menta',
+  String label(AppLocalizations l) => switch (this) {
+    AppThemeOption.light => l.themeLight,
+    AppThemeOption.dark => l.themeDark,
+    AppThemeOption.ocean => l.themeOcean,
+    AppThemeOption.forest => l.themeForest,
+    AppThemeOption.sunset => l.themeSunset,
+    AppThemeOption.lavender => l.themeLavender,
+    AppThemeOption.discord => l.themeDiscord,
+    AppThemeOption.rose => l.themeRose,
+    AppThemeOption.love => l.themeLove,
+    AppThemeOption.mint => l.themeMint,
   };
 
-  String get description => switch (this) {
-    AppThemeOption.light => 'Índigo, fucsia y turquesa sobre fondos claros.',
-    AppThemeOption.dark => 'Índigo, rosa y cian con superficies profundas.',
-    AppThemeOption.ocean => 'Turquesa, azul y ámbar con aire fresco.',
-    AppThemeOption.forest => 'Verde bosque, azul cielo y dorado natural.',
-    AppThemeOption.sunset =>
-      'Naranja, rosa y violeta con calidez de atardecer.',
-    AppThemeOption.lavender => 'Violeta, azul y rosa en tonos suaves.',
-    AppThemeOption.discord => 'Tema inspirado en los colores de Discord.',
-    AppThemeOption.rose => 'Paleta de color rosa, agradable.',
-    AppThemeOption.love =>
-      'El amor es como una rosa: hermoso, pero a la vez frágil.',
-    AppThemeOption.mint => 'Menta, aguamarina y lima con aire fresco.',
+  String description(AppLocalizations l) => switch (this) {
+    AppThemeOption.light => l.themeLightDesc,
+    AppThemeOption.dark => l.themeDarkDesc,
+    AppThemeOption.ocean => l.themeOceanDesc,
+    AppThemeOption.forest => l.themeForestDesc,
+    AppThemeOption.sunset => l.themeSunsetDesc,
+    AppThemeOption.lavender => l.themeLavenderDesc,
+    AppThemeOption.discord => l.themeDiscordDesc,
+    AppThemeOption.rose => l.themeRoseDesc,
+    AppThemeOption.love => l.themeLoveDesc,
+    AppThemeOption.mint => l.themeMintDesc,
   };
 }
 

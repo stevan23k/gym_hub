@@ -49,3 +49,4 @@ app.*.map.json
 
 # Release artifacts (local APKs)
 outputs/
+/lib/l10n/generated/

@@ -6,6 +6,8 @@ import 'package:audio_control/media_info.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
+enum MediaFailure { permission, read, connect }
+
 /// Controla la música que otras apps están reproduciendo en Android.
 ///
 /// Android solo permite leer y controlar sesiones multimedia ajenas con el
@@ -27,7 +29,7 @@ class MediaService extends ChangeNotifier {
   bool _initialized = false;
   bool _refreshing = false;
   String? _activePackage;
-  String? _error;
+  MediaFailure? _error;
   List<MediaAppDetails> _activeApps = const [];
   MediaInfo? _info;
 
@@ -41,7 +43,7 @@ class MediaService extends ChangeNotifier {
   bool get isRefreshing => _refreshing;
   List<MediaAppDetails> get activeApps => _activeApps;
   MediaInfo? get info => _info;
-  String? get error => _error;
+  MediaFailure? get error => _error;
 
   bool get isPlaying => _info?.state == PlaybackState.PLAYING;
   bool get isBusy =>
@@ -143,7 +145,7 @@ class MediaService extends ChangeNotifier {
       }
     } catch (e) {
       debugPrint('MediaService.requestAccess: $e');
-      _error = 'No se pudo abrir el permiso de acceso a notificaciones.';
+      _error = MediaFailure.permission;
     } finally {
       _checkingAccess = false;
       notifyListeners();
@@ -173,7 +175,7 @@ class MediaService extends ChangeNotifier {
       }
     } catch (e) {
       debugPrint('MediaService.refresh: $e');
-      _error = 'No se pudo leer la música en reproducción.';
+      _error = MediaFailure.read;
     } finally {
       _refreshing = false;
       notifyListeners();
@@ -208,11 +210,11 @@ class MediaService extends ChangeNotifier {
       if (connected) {
         _activePackage = packageName;
       } else {
-        _error = 'No se pudo conectar con la app de música.';
+        _error = MediaFailure.connect;
       }
     } catch (e) {
       debugPrint('MediaService._connect: $e');
-      _error = 'No se pudo conectar con la app de música.';
+      _error = MediaFailure.connect;
     }
   }
 

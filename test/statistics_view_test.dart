@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gym_hub/l10n/localization.dart';
 import 'package:gym_hub/models/exercise_enums.dart';
 import 'package:gym_hub/models/workout_stats.dart';
 import 'package:gym_hub/screens/statistics.dart';
@@ -86,13 +87,21 @@ WorkoutStats _statsDeEjemplo() {
   );
 }
 
-Future<void> _montar(WidgetTester tester, double ancho, ThemeData tema) async {
+Future<void> _montar(
+  WidgetTester tester,
+  double ancho,
+  ThemeData tema, [
+  String lang = 'es',
+]) async {
   tester.view.physicalSize = Size(ancho, 1600);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
 
   await tester.pumpWidget(
     MaterialApp(
+      locale: Locale(lang),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
       theme: tema,
       home: Scaffold(
         body: SingleChildScrollView(
@@ -121,6 +130,21 @@ void main() {
     expect(find.text('Ejercicios más repetidos'), findsOneWidget);
     expect(find.text('Press de banca con barra'), findsOneWidget);
   });
+
+  for (final lang in ['en', 'de']) {
+    testWidgets('estadísticas y fechas ($lang) a 320 px', (tester) async {
+      await _montar(tester, 320, AppThemes.light, lang);
+      expect(tester.takeException(), isNull);
+      expect(
+        find.textContaining(lang == 'en' ? 'Wednesday' : 'Mittwoch'),
+        findsOneWidget,
+      );
+      expect(
+        find.textContaining(lang == 'en' ? 'January' : 'Januar'),
+        findsOneWidget,
+      );
+    });
+  }
 
   testWidgets('el contenido funciona con el tema oscuro', (tester) async {
     await _montar(tester, 390, AppThemes.dark);

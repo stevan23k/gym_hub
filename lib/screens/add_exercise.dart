@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:go_router/go_router.dart';
+import 'package:gym_hub/l10n/localization.dart';
 import 'package:gym_hub/models/day.dart';
+import 'package:gym_hub/models/exercise_enums.dart';
 import 'package:gym_hub/models/exercise_summary.dart';
 import 'package:gym_hub/services/exercise_service.dart';
 import 'package:gym_hub/services/routines_service.dart';
@@ -76,7 +78,7 @@ class _AddExerciseScreenState extends State<AddExerciseScreen> {
     setState(() {
       _selected = exercise;
       _customName = null;
-      _exerciseController.text = exercise.nameEs;
+      _exerciseController.text = exercise.nameFor(context.l10n.localeName);
     });
   }
 
@@ -153,8 +155,8 @@ class _AddExerciseScreenState extends State<AddExerciseScreen> {
         SnackBar(
           content: Text(
             _porTiempo
-                ? 'Completa el ejercicio, las series y el tiempo'
-                : 'Completa el ejercicio, las series y las repeticiones',
+                ? context.l10n.errorCompleteTimed
+                : context.l10n.errorCompleteReps,
           ),
         ),
       );
@@ -177,7 +179,7 @@ class _AddExerciseScreenState extends State<AddExerciseScreen> {
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('No se pudo guardar la rutina: $e')),
+        SnackBar(content: Text(context.l10n.errorSaveRoutine(e.toString()))),
       );
     } finally {
       if (mounted) {
@@ -192,7 +194,7 @@ class _AddExerciseScreenState extends State<AddExerciseScreen> {
     return Padding(
       padding: const EdgeInsets.only(top: 18, bottom: 16),
       child: Text(
-        widget.dayName,
+        context.l10n.day(widget.dayName),
         textAlign: TextAlign.center,
         style: TextStyle(
           fontSize: 30,
@@ -226,11 +228,11 @@ class _AddExerciseScreenState extends State<AddExerciseScreen> {
               _visibles = _ejerciciosPorPagina;
               _cargandoMas = false;
             }),
-            label: 'Buscar ejercicio',
+            label: context.l10n.searchExercise,
             suffixIcon: query.isEmpty
                 ? Icon(LucideIcons.search, color: scheme.secondary)
                 : IconButton(
-                    tooltip: 'Limpiar búsqueda',
+                    tooltip: context.l10n.clearSearch,
                     onPressed: _reiniciarBusqueda,
                     icon: Icon(LucideIcons.x, color: scheme.primary),
                   ),
@@ -242,7 +244,9 @@ class _AddExerciseScreenState extends State<AddExerciseScreen> {
             children: [
               Expanded(
                 child: Text(
-                  query.isEmpty ? 'Todos los ejercicios' : 'Resultados',
+                  query.isEmpty
+                      ? context.l10n.allExercises
+                      : context.l10n.searchResults,
                   style: TextStyle(
                     fontSize: 17,
                     fontWeight: FontWeight.bold,
@@ -274,7 +278,7 @@ class _AddExerciseScreenState extends State<AddExerciseScreen> {
         Padding(
           padding: const EdgeInsets.fromLTRB(25, 4, 25, 8),
           child: Text(
-            'Tocá un ejercicio para elegirlo o el ojo para ver su detalle',
+            context.l10n.tapToChoose,
             style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant),
           ),
         ),
@@ -356,7 +360,7 @@ class _AddExerciseScreenState extends State<AddExerciseScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Usar «$name»',
+                        context.l10n.useCustomName(name),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
@@ -367,7 +371,7 @@ class _AddExerciseScreenState extends State<AddExerciseScreen> {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        'Ejercicio personalizado',
+                        context.l10n.customExercise,
                         style: TextStyle(
                           fontSize: 12,
                           color: scheme.onSurfaceVariant,
@@ -397,7 +401,7 @@ class _AddExerciseScreenState extends State<AddExerciseScreen> {
             Icon(LucideIcons.search, size: 54, color: scheme.secondary),
             const SizedBox(height: 16),
             Text(
-              'No encontramos ejercicios',
+              context.l10n.noExercisesFound,
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 18,
@@ -407,7 +411,7 @@ class _AddExerciseScreenState extends State<AddExerciseScreen> {
             ),
             const SizedBox(height: 8),
             Text(
-              'Probá con otro nombre, músculo o equipo.',
+              context.l10n.tryAnotherName,
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: 14, color: scheme.onSurfaceVariant),
             ),
@@ -466,7 +470,8 @@ class _AddExerciseScreenState extends State<AddExerciseScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        _exerciseName,
+                        exercise?.nameFor(context.l10n.localeName) ??
+                            _exerciseName,
                         style: TextStyle(
                           fontSize: 20,
                           fontWeight: FontWeight.bold,
@@ -476,9 +481,9 @@ class _AddExerciseScreenState extends State<AddExerciseScreen> {
                       const SizedBox(height: 6),
                       Text(
                         exercise == null
-                            ? 'Ejercicio personalizado'
-                            : '${exercise.bodyPart} · '
-                                  '${exercise.equipment ?? 'Peso corporal'}',
+                            ? context.l10n.customExercise
+                            : '${exercise.bodyPart.labels.localized(context.l10n.localeName)} · '
+                                  '${exercise.equipment?.labels.localized(context.l10n.localeName) ?? context.l10n.bodyweight}',
                         style: TextStyle(
                           fontSize: 13,
                           color: scheme.onSurfaceVariant,
@@ -487,7 +492,9 @@ class _AddExerciseScreenState extends State<AddExerciseScreen> {
                       if (exercise != null) ...[
                         const SizedBox(height: 4),
                         Text(
-                          exercise.difficulty,
+                          exercise.difficulty.labels.localized(
+                            context.l10n.localeName,
+                          ),
                           style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w600,
@@ -507,7 +514,7 @@ class _AddExerciseScreenState extends State<AddExerciseScreen> {
                 onPressed: _changeExercise,
                 style: TextButton.styleFrom(foregroundColor: scheme.primary),
                 icon: const Icon(LucideIcons.arrow_left, size: 18),
-                label: const Text('Cambiar'),
+                label: Text(context.l10n.change),
               ),
               const Spacer(),
               if (exercise != null)
@@ -519,15 +526,18 @@ class _AddExerciseScreenState extends State<AddExerciseScreen> {
                   ),
                   style: TextButton.styleFrom(foregroundColor: scheme.primary),
                   icon: const Icon(LucideIcons.eye, size: 18),
-                  label: const Text('Ver detalles'),
+                  label: Text(context.l10n.viewDetails),
                 ),
             ],
           ),
           const SizedBox(height: 8),
           SegmentedButton<bool>(
-            segments: const [
-              ButtonSegment(value: false, label: Text('Repeticiones')),
-              ButtonSegment(value: true, label: Text('Tiempo')),
+            segments: [
+              ButtonSegment(
+                value: false,
+                label: Text(context.l10n.repsSegment),
+              ),
+              ButtonSegment(value: true, label: Text(context.l10n.timeSegment)),
             ],
             selected: {_porTiempo},
             showSelectedIcon: false,
@@ -543,7 +553,7 @@ class _AddExerciseScreenState extends State<AddExerciseScreen> {
                     controller: _seriesController,
                     keyboardType: TextInputType.number,
                     inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                    label: 'Series',
+                    label: context.l10n.sets,
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -552,7 +562,7 @@ class _AddExerciseScreenState extends State<AddExerciseScreen> {
                     controller: _minutesController,
                     keyboardType: TextInputType.number,
                     inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                    label: 'Minutos',
+                    label: context.l10n.minutes,
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -561,14 +571,14 @@ class _AddExerciseScreenState extends State<AddExerciseScreen> {
                     controller: _secondsController,
                     keyboardType: TextInputType.number,
                     inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                    label: 'Segundos',
+                    label: context.l10n.seconds,
                   ),
                 ),
               ],
             ),
             const SizedBox(height: 8),
             Text(
-              'Duración de cada serie. Podés usar minutos, segundos o ambos.',
+              context.l10n.durationHint,
               style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant),
             ),
           ] else
@@ -579,7 +589,7 @@ class _AddExerciseScreenState extends State<AddExerciseScreen> {
                     controller: _seriesController,
                     keyboardType: TextInputType.number,
                     inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                    label: 'Series',
+                    label: context.l10n.sets,
                   ),
                 ),
                 const SizedBox(width: 15),
@@ -588,14 +598,14 @@ class _AddExerciseScreenState extends State<AddExerciseScreen> {
                     controller: _repsController,
                     keyboardType: TextInputType.number,
                     inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                    label: 'Repeticiones',
+                    label: context.l10n.repsSegment,
                   ),
                 ),
               ],
             ),
           const SizedBox(height: 25),
           CustomButton(
-            text: _guardando ? 'Guardando...' : 'Agregar',
+            text: _guardando ? context.l10n.saving : context.l10n.add,
             onPressed: _guardando ? () {} : () => _add(),
           ),
           const SizedBox(height: 30),
@@ -613,7 +623,7 @@ class _AddExerciseScreenState extends State<AddExerciseScreen> {
       backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
         title: Text(
-          'Agregar ejercicio',
+          context.l10n.addExerciseTitle,
           style: TextStyle(
             fontWeight: FontWeight.bold,
             color: scheme.onPrimary,
@@ -639,7 +649,7 @@ class _AddExerciseScreenState extends State<AddExerciseScreen> {
       child: Padding(
         padding: const EdgeInsets.all(24),
         child: Text(
-          'No se pudieron cargar los ejercicios: $_loadError',
+          context.l10n.errorLoadExercises(_loadError!),
           textAlign: TextAlign.center,
           style: TextStyle(color: scheme.error),
         ),

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:gym_hub/constants.dart';
+import 'package:gym_hub/l10n/localization.dart';
 import 'package:gym_hub/models/day.dart';
 import 'package:gym_hub/ruta/app_transitions.dart';
 import 'package:gym_hub/ruta/rutas.dart';
@@ -47,11 +48,20 @@ class _InfoDayScreenState extends State<InfoDayScreen> {
     super.initState();
     // Precarga el catálogo para abrir los detalles sin demora al tocar un
     // ejercicio. Si falla, la ficha muestra igual los datos guardados.
-    unawaited(ExerciseService.load().catchError((_) {}));
+    unawaited(
+      ExerciseService.load()
+          .then((_) {
+            if (mounted) setState(() {});
+          })
+          .catchError((_) {}),
+    );
   }
 
   String get _fechaLegible {
-    final texto = DateFormat("EEEE d 'de' MMMM", 'es').format(_date);
+    final texto = DateFormat(
+      context.l10n.dateFullPattern,
+      context.l10n.localeName,
+    ).format(_date);
     return texto[0].toUpperCase() + texto.substring(1);
   }
 
@@ -70,7 +80,7 @@ class _InfoDayScreenState extends State<InfoDayScreen> {
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('No se pudo actualizar el descanso: $e')),
+        SnackBar(content: Text(context.l10n.infoRestUpdateError(e.toString()))),
       );
     }
   }
@@ -131,7 +141,10 @@ class _InfoDayScreenState extends State<InfoDayScreen> {
             ),
             const SizedBox(height: 16),
             Text(
-              exercise.name,
+              ExerciseService.displayName(
+                exercise.name,
+                context.l10n.localeName,
+              ),
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 20,
@@ -141,26 +154,26 @@ class _InfoDayScreenState extends State<InfoDayScreen> {
             ),
             const SizedBox(height: 4),
             Text(
-              'Rutina del ${widget.dayName}',
+              context.l10n.infoRoutineOf(context.l10n.day(widget.dayName)),
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: 14, color: scheme.onSurfaceVariant),
             ),
             const SizedBox(height: 16),
             ListTile(
               leading: Icon(Icons.edit, color: scheme.primary),
-              title: const Text('Editar'),
+              title: Text(context.l10n.infoEdit),
               onTap: () => Navigator.pop(sheetContext, _AccionEjercicio.editar),
             ),
             ListTile(
               leading: Icon(Icons.delete_outline, color: scheme.primary),
-              title: const Text('Eliminar'),
+              title: Text(context.l10n.infoDelete),
               onTap: () =>
                   Navigator.pop(sheetContext, _AccionEjercicio.eliminar),
             ),
             const SizedBox(height: 8),
             TextButton(
               onPressed: () => Navigator.pop(sheetContext),
-              child: const Text('Cancelar'),
+              child: Text(context.l10n.cancel),
             ),
           ],
         ),
@@ -179,20 +192,21 @@ class _InfoDayScreenState extends State<InfoDayScreen> {
         );
         if (guardado == true && mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Ejercicio actualizado')),
+            SnackBar(content: Text(context.l10n.infoExerciseUpdated)),
           );
         }
       case _AccionEjercicio.eliminar:
         try {
           await RoutinesService.removeExercise(widget.dayName, index);
           if (!mounted) return;
-          ScaffoldMessenger.of(
-            context,
-          ).showSnackBar(const SnackBar(content: Text('Ejercicio eliminado')));
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(context.l10n.infoExerciseDeleted)),
+          );
         } catch (e) {
           if (!mounted) return;
-          ScaffoldMessenger.of(context)
-              .showSnackBar(SnackBar(content: Text('No se pudo eliminar: $e')));
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(context.l10n.infoDeleteError(e.toString()))),
+          );
         }
     }
   }
@@ -230,20 +244,23 @@ class _InfoDayScreenState extends State<InfoDayScreen> {
         context: context,
         builder: (dialogContext) => AlertDialog(
           backgroundColor: scheme.surface,
-          title: const Text('¿Reemplazar rutina?'),
+          title: Text(context.l10n.infoReplaceTitle),
           content: Text(
-            '${conRutina.join(', ')} ya '
-            '${conRutina.length == 1 ? 'tiene una rutina o es día de descanso' : 'tienen rutina o son días de descanso'}. '
-            'Se reemplazará${conRutina.length == 1 ? '' : 'n'} con la rutina de ${widget.dayName}.',
+            (conRutina.length == 1
+                ? context.l10n.infoReplaceBodyOne
+                : context.l10n.infoReplaceBodyMany)(
+              conRutina.map(context.l10n.day).join(', '),
+              context.l10n.day(widget.dayName),
+            ),
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogContext, false),
-              child: const Text('Cancelar'),
+              child: Text(context.l10n.cancel),
             ),
             FilledButton(
               onPressed: () => Navigator.pop(dialogContext, true),
-              child: const Text('Reemplazar'),
+              child: Text(context.l10n.infoReplace),
             ),
           ],
         ),
@@ -260,15 +277,18 @@ class _InfoDayScreenState extends State<InfoDayScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            'Rutina copiada a ${seleccionados.length} '
-            '${seleccionados.length == 1 ? 'día' : 'días'}',
+            (seleccionados.length == 1
+                ? context.l10n.infoCopiedToOne
+                : context.l10n.infoCopiedToMany)(
+              seleccionados.length.toString(),
+            ),
           ),
         ),
       );
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('No se pudo copiar la rutina: $e')),
+        SnackBar(content: Text(context.l10n.infoCopyError(e.toString()))),
       );
     }
   }
@@ -299,7 +319,7 @@ class _InfoDayScreenState extends State<InfoDayScreen> {
             actions: [
               IconButton(
                 icon: const Icon(Icons.copy_all),
-                tooltip: 'Enviar rutina a otros días',
+                tooltip: context.l10n.copyRoutineTitle,
                 onPressed: exercises.isEmpty || isRestDay
                     ? null
                     : () => _copiarRutina(exercises),
@@ -327,7 +347,7 @@ class _InfoDayScreenState extends State<InfoDayScreen> {
           body: Column(
             children: [
               DayBanner(
-                title: widget.dayName,
+                title: context.l10n.day(widget.dayName),
                 color: accentColor,
                 foregroundColor: accentForeground,
               ),
@@ -354,7 +374,7 @@ class _InfoDayScreenState extends State<InfoDayScreen> {
                 Padding(
                   padding: const EdgeInsets.only(bottom: 12, right: 70),
                   child: Text(
-                    'Mantén presionado un ejercicio para editarlo o eliminarlo',
+                    context.l10n.infoHoldHint,
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 12,
@@ -470,11 +490,13 @@ class _CopyRoutineSheetState extends State<_CopyRoutineSheet> {
   }
 
   String _descripcion(DayRoutine? routine) {
-    if (routine == null) return 'Sin ejercicios';
-    if (routine.isRestDay) return 'Día de descanso';
+    if (routine == null) return context.l10n.copyNoExercises;
+    if (routine.isRestDay) return context.l10n.restDayTitle;
     final total = routine.exercises.length;
-    if (total == 0) return 'Sin ejercicios';
-    return total == 1 ? '1 ejercicio' : '$total ejercicios';
+    if (total == 0) return context.l10n.copyNoExercises;
+    return total == 1
+        ? context.l10n.copyOneExercise
+        : context.l10n.copyManyExercises(total.toString());
   }
 
   @override
@@ -500,7 +522,7 @@ class _CopyRoutineSheetState extends State<_CopyRoutineSheet> {
           ),
           const SizedBox(height: 16),
           Text(
-            'Enviar rutina a otros días',
+            context.l10n.copyRoutineTitle,
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: 20,
@@ -510,9 +532,14 @@ class _CopyRoutineSheetState extends State<_CopyRoutineSheet> {
           ),
           const SizedBox(height: 6),
           Text(
-            'Se copiarán ${widget.exerciseCount} '
-            '${widget.exerciseCount == 1 ? 'ejercicio' : 'ejercicios'} '
-            'de ${widget.sourceDay} en los días seleccionados.',
+            widget.exerciseCount == 1
+                ? context.l10n.copyRoutineSubtitleOne(
+                    context.l10n.day(widget.sourceDay),
+                  )
+                : context.l10n.copyRoutineSubtitleMany(
+                    widget.exerciseCount.toString(),
+                    context.l10n.day(widget.sourceDay),
+                  ),
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: 13, color: scheme.onSurfaceVariant),
           ),
@@ -531,8 +558,8 @@ class _CopyRoutineSheetState extends State<_CopyRoutineSheet> {
                 onPressed: _alternarTodos,
                 child: Text(
                   _seleccionados.length == _dias.length
-                      ? 'Quitar todos'
-                      : 'Seleccionar todos',
+                      ? context.l10n.copyClearAll
+                      : context.l10n.copySelectAll,
                 ),
               ),
             ),
@@ -557,7 +584,7 @@ class _CopyRoutineSheetState extends State<_CopyRoutineSheet> {
                       checkColor: scheme.onPrimary,
                       contentPadding: EdgeInsets.zero,
                       title: Text(
-                        day,
+                        context.l10n.day(day),
                         style: TextStyle(
                           fontWeight: FontWeight.bold,
                           color: scheme.onSurface,
@@ -583,9 +610,11 @@ class _CopyRoutineSheetState extends State<_CopyRoutineSheet> {
               icon: const Icon(Icons.copy_all),
               label: Text(
                 _seleccionados.isEmpty
-                    ? 'Selecciona uno o más días'
-                    : 'Copiar a ${_seleccionados.length} '
-                          '${_seleccionados.length == 1 ? 'día' : 'días'}',
+                    ? context.l10n.copyPickDays
+                    : context.l10n.copyToCount(
+                        _seleccionados.length.toString(),
+                        context.l10n.daysWord(_seleccionados.length),
+                      ),
               ),
             ),
           ],
@@ -637,7 +666,7 @@ class _RestDayToggle extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Día de descanso',
+                      context.l10n.restDayTitle,
                       style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.bold,
@@ -646,8 +675,8 @@ class _RestDayToggle extends StatelessWidget {
                     ),
                     Text(
                       isRestDay
-                          ? 'Marcado con el color de descanso en el inicio'
-                          : 'Activa si este día no entrenas',
+                          ? context.l10n.restDayToggleOn
+                          : context.l10n.restDayToggleOff,
                       style: TextStyle(
                         fontSize: 12,
                         color: isRestDay
@@ -709,7 +738,7 @@ class _RestDayEmptyState extends StatelessWidget {
               ),
               const SizedBox(height: 16),
               Text(
-                'Día de descanso',
+                context.l10n.restDayTitle,
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 22,
@@ -719,8 +748,7 @@ class _RestDayEmptyState extends StatelessWidget {
               ),
               const SizedBox(height: 8),
               Text(
-                'Tómate el día para descansar y recuperar fuerzas para tu '
-                'próximo entrenamiento.',
+                context.l10n.restDayBody,
                 textAlign: TextAlign.center,
                 style: TextStyle(fontSize: 14, height: 1.4, color: restDark),
               ),
@@ -728,8 +756,8 @@ class _RestDayEmptyState extends StatelessWidget {
                 const SizedBox(height: 14),
                 Text(
                   exerciseCount == 1
-                      ? 'Tu ejercicio guardado sigue intacto.'
-                      : 'Tus $exerciseCount ejercicios guardados siguen intactos.',
+                      ? context.l10n.restDaySavedOne
+                      : context.l10n.restDaySavedMany(exerciseCount.toString()),
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 12.5,
@@ -759,7 +787,7 @@ class _Error extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.all(24),
         child: Text(
-          'Error al cargar la rutina: $message',
+          context.l10n.infoLoadRoutineError(message),
           textAlign: TextAlign.center,
           style: TextStyle(color: scheme.error),
         ),
@@ -830,7 +858,10 @@ class _ExercisePill extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          exercise.name,
+                          ExerciseService.displayName(
+                            exercise.name,
+                            context.l10n.localeName,
+                          ),
                           style: TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
@@ -843,9 +874,17 @@ class _ExercisePill extends StatelessWidget {
                         const SizedBox(height: 4),
                         Text(
                           exercise.isTimed
-                              ? '${exercise.series} series · '
-                                    '${_formatExerciseDuration(exercise.durationSeconds!)}'
-                              : '${exercise.series} series · ${exercise.reps} reps',
+                              ? context.l10n.exerciseSetsDuration(
+                                  _formatExerciseDuration(
+                                    context.l10n,
+                                    exercise.durationSeconds!,
+                                  ),
+                                  exercise.series.toString(),
+                                )
+                              : context.l10n.exerciseSetsReps(
+                                  exercise.reps.toString(),
+                                  exercise.series.toString(),
+                                ),
                           style: TextStyle(fontSize: 14, color: foreground),
                         ),
                       ],
@@ -891,9 +930,14 @@ class _SavedExerciseSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final prescription = exercise.isTimed
-        ? '${exercise.series} series · '
-              '${_formatExerciseDuration(exercise.durationSeconds!)}'
-        : '${exercise.series} series · ${exercise.reps} reps';
+        ? context.l10n.exerciseSetsDuration(
+            _formatExerciseDuration(context.l10n, exercise.durationSeconds!),
+            exercise.series.toString(),
+          )
+        : context.l10n.exerciseSetsReps(
+            exercise.reps.toString(),
+            exercise.series.toString(),
+          );
 
     return SafeArea(
       top: false,
@@ -946,7 +990,10 @@ class _SavedExerciseSheet extends StatelessWidget {
               ),
               const SizedBox(height: 18),
               Text(
-                exercise.name,
+                ExerciseService.displayName(
+                  exercise.name,
+                  context.l10n.localeName,
+                ),
                 style: TextStyle(
                   fontSize: 24,
                   fontWeight: FontWeight.bold,
@@ -958,7 +1005,10 @@ class _SavedExerciseSheet extends StatelessWidget {
                 spacing: 8,
                 runSpacing: 8,
                 children: [
-                  _SavedMetaChip(icon: LucideIcons.calendar, label: dayName),
+                  _SavedMetaChip(
+                    icon: LucideIcons.calendar,
+                    label: context.l10n.day(dayName),
+                  ),
                   _SavedMetaChip(
                     icon: exercise.isTimed
                         ? LucideIcons.timer
@@ -969,8 +1019,7 @@ class _SavedExerciseSheet extends StatelessWidget {
               ),
               const SizedBox(height: 18),
               Text(
-                'Este ejercicio se agregó manualmente, por eso no tiene '
-                'instrucciones del catálogo.',
+                context.l10n.savedExerciseNoInstructions,
                 style: TextStyle(
                   fontSize: 14,
                   height: 1.4,
@@ -980,7 +1029,7 @@ class _SavedExerciseSheet extends StatelessWidget {
               const SizedBox(height: 20),
               TextButton(
                 onPressed: () => Navigator.pop(context),
-                child: const Text('Cerrar'),
+                child: Text(context.l10n.close),
               ),
             ],
           ),
@@ -1025,14 +1074,15 @@ class _SavedMetaChip extends StatelessWidget {
   }
 }
 
-String _formatExerciseDuration(int totalSeconds) {
+String _formatExerciseDuration(AppLocalizations l, int totalSeconds) {
   final hours = totalSeconds ~/ 3600;
   final minutes = (totalSeconds % 3600) ~/ 60;
   final seconds = totalSeconds % 60;
   final parts = <String>[
-    if (hours > 0) '$hours h',
-    if (minutes > 0) '$minutes min',
-    if (seconds > 0 || (hours == 0 && minutes == 0)) '$seconds s',
+    if (hours > 0) l.durationHours(hours.toString()),
+    if (minutes > 0) l.durationMinutes(minutes.toString()),
+    if (seconds > 0 || (hours == 0 && minutes == 0))
+      l.durationSeconds(seconds.toString()),
   ];
   return parts.join(' ');
 }

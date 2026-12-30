@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:gym_hub/constants.dart';
+import 'package:gym_hub/l10n/localization.dart';
 import 'package:gym_hub/ruta/app_transitions.dart';
 import 'package:gym_hub/ruta/rutas.dart';
 import 'package:gym_hub/services/auth_service.dart';
@@ -26,15 +27,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
       context: context,
       builder: (dialogContext) => AlertDialog(
         icon: Icon(LucideIcons.log_out, color: scheme.error),
-        title: const Text('¿Cerrar sesión?'),
-        content: const Text(
-          'Vas a salir de tu cuenta en este dispositivo. Tu rutina y tu '
-          'progreso quedan guardados.',
-        ),
+        title: Text(context.l10n.settingsLogoutConfirmTitle),
+        content: Text(context.l10n.settingsLogoutConfirmBody),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Cancelar'),
+            child: Text(context.l10n.cancel),
           ),
           FilledButton(
             style: FilledButton.styleFrom(
@@ -42,7 +40,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               foregroundColor: scheme.onError,
             ),
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('Cerrar sesión'),
+            child: Text(context.l10n.settingsLogout),
           ),
         ],
       ),
@@ -64,9 +62,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
       final update = await UpdateService.checkForUpdate();
       if (!mounted) return;
       if (update == null) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Ya tienes la última versión.')),
-        );
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(context.l10n.updateUpToDate)));
         return;
       }
       await _mostrarDialogoActualizacion(update);
@@ -103,10 +100,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
               ),
               const SizedBox(height: 14),
-              const Text(
-                'Nueva versión disponible',
-                textAlign: TextAlign.center,
-              ),
+              Text(context.l10n.updateAvailable, textAlign: TextAlign.center),
               const SizedBox(height: 6),
               Container(
                 padding: const EdgeInsets.symmetric(
@@ -136,7 +130,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text(
-                    'Novedades',
+                    context.l10n.updateNotes,
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
@@ -152,7 +146,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     ),
                     child: Text(
                       update.notes.isEmpty
-                          ? 'Hay una nueva versión lista para descargar.'
+                          ? context.l10n.updateGenericNotes
                           : update.notes,
                       style: TextStyle(
                         fontSize: 14,
@@ -168,7 +162,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.of(dialogContext).pop(),
-              child: const Text('Más tarde'),
+              child: Text(context.l10n.updateLater),
             ),
             FilledButton.icon(
               onPressed: () async {
@@ -176,7 +170,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 await launchUrl(uri, mode: LaunchMode.externalApplication);
               },
               icon: const Icon(Icons.open_in_new_rounded, size: 18),
-              label: const Text('Ver actualización'),
+              label: Text(context.l10n.updateView),
             ),
           ],
         );
@@ -186,7 +180,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final email = AuthService.usuario?.email ?? 'Cuenta sin correo';
+    final email = AuthService.usuario?.email ?? context.l10n.settingsNoEmail;
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
 
@@ -218,7 +212,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Sesión iniciada',
+                      context.l10n.settingsSignedIn,
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: scheme.onSurfaceVariant,
                       ),
@@ -242,28 +236,31 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
         // Cuenta
         const SizedBox(height: 24),
-        _SectionTitle('Cuenta'),
+        _SectionTitle(context.l10n.settingsAccount),
         const SizedBox(height: 10),
         _AjusteTile(
           icon: LucideIcons.log_out,
-          title: 'Cerrar sesión',
+          title: context.l10n.settingsLogout,
           subtitle: _cerrando
-              ? 'Cerrando sesión...'
-              : 'Salir de esta cuenta en el dispositivo',
+              ? context.l10n.settingsLoggingOut
+              : context.l10n.settingsLogoutSubtitle,
           onTap: _cerrando ? null : _cerrarSesion,
         ),
 
         // Preferencias
         const SizedBox(height: 24),
-        _SectionTitle('Preferencias'),
+        _SectionTitle(context.l10n.settingsPreferences),
+        const SizedBox(height: 10),
+        const LanguageTile(),
         const SizedBox(height: 10),
         ValueListenableBuilder<AppThemeOption>(
           valueListenable: themeController,
           builder: (context, option, _) {
             return _AjusteTile(
               icon: LucideIcons.brush,
-              title: 'Aspecto',
-              subtitle: '${option.label} · ${option.description}',
+              title: context.l10n.settingsAppearance,
+              subtitle:
+                  '${option.label(context.l10n)} · ${option.description(context.l10n)}',
               onTapWithContext: (tileContext) => pushContainerTransform<void>(
                 tileContext,
                 Rutas.apariencia,
@@ -278,19 +275,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
         // Acerca de
         const SizedBox(height: 24),
-        _SectionTitle('Acerca de'),
+        _SectionTitle(context.l10n.settingsAbout),
         const SizedBox(height: 10),
         _AjusteTile(
           icon: LucideIcons.download,
-          title: 'Buscar actualizaciones',
-          subtitle: 'Comprueba si hay una nueva versión disponible',
+          title: context.l10n.settingsCheckUpdates,
+          subtitle: context.l10n.settingsCheckUpdatesSubtitle,
           onTap: _buscandoActualizacion ? null : _buscarActualizacion,
         ),
         const SizedBox(height: 10),
-        const _AjusteTile(
+        _AjusteTile(
           icon: LucideIcons.info,
-          title: 'Pulse',
-          subtitle: appVersion,
+          title: context.l10n.appName,
+          subtitle: context.l10n.version(appVersion),
         ),
       ],
     );
@@ -384,6 +381,40 @@ class _AjusteTile extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+class LanguageTile extends StatelessWidget {
+  const LanguageTile({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    return _AjusteTile(
+      icon: Icons.language,
+      title: l.settingsLanguage,
+      subtitle: LanguageController.names[l.localeName]!,
+      onTap: () async {
+        final code = await showDialog<String>(
+          context: context,
+          builder: (dialogContext) => SimpleDialog(
+            title: Text(l.settingsLanguage),
+            children: [
+              for (final entry in LanguageController.names.entries)
+                ListTile(
+                  title: Text(entry.value),
+                  selected: entry.key == l.localeName,
+                  trailing: entry.key == l.localeName
+                      ? const Icon(Icons.check)
+                      : null,
+                  onTap: () => Navigator.pop(dialogContext, entry.key),
+                ),
+            ],
+          ),
+        );
+        if (code != null) await languageController.select(code);
+      },
     );
   }
 }

@@ -118,6 +118,7 @@
   "mediaNext": "Weiter",
   "semanticsDay": "Tag",
   "semanticsMusic": "Musik",
+  "mediaPermissionError": "Der Benachrichtigungszugriff konnte nicht geöffnet werden.",
   "mediaReadError": "Die laufende Musik konnte nicht gelesen werden.",
   "mediaConnectError": "Verbindung zur Musik-App fehlgeschlagen.",
   "dayCardRestToday": "Heute · Ruhe",

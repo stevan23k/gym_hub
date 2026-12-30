@@ -89,7 +89,7 @@ class StatisticsService {
   }
 
   static Future<ExerciseProfile?> _profileForName(String name) async {
-    final summary = _findCatalog(name);
+    final summary = ExerciseService.findByName(name);
     if (summary == null) return null;
 
     try {
@@ -107,22 +107,6 @@ class StatisticsService {
         imageAsset: summary.imageAsset,
       );
     }
-  }
-
-  /// Busca por nombre en español o inglés, ignorando acentos y mayúsculas.
-  static ExerciseSummary? _findCatalog(String name) {
-    final direct = ExerciseService.findByName(name);
-    if (direct != null) return direct;
-
-    final normalized = normalizeExerciseText(name).trim();
-    if (normalized.isEmpty) return null;
-    for (final exercise in ExerciseService.all) {
-      if (exercise.normalizedNameEs == normalized ||
-          exercise.normalizedNameEn == normalized) {
-        return exercise;
-      }
-    }
-    return null;
   }
 
   /// Recupera el nombre de los identificadores del tipo `nombre|series|reps`.

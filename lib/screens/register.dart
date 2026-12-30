@@ -1,6 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:gym_hub/l10n/localization.dart';
 import 'package:gym_hub/ruta/rutas.dart';
 import 'package:gym_hub/services/auth_service.dart';
 import 'package:gym_hub/widgets/custom_button.dart';
@@ -35,17 +36,15 @@ class _RegisterScreenState extends State<RegisterScreen> {
     final password = _passwordController.text;
 
     if (email.isEmpty || password.isEmpty || _confirmController.text.isEmpty) {
-      setState(() => _error = 'Completa todos los campos.');
+      setState(() => _error = context.l10n.errorFillAllFields);
       return;
     }
     if (password != _confirmController.text) {
-      setState(() => _error = 'Las contraseñas no coinciden.');
+      setState(() => _error = context.l10n.errorPasswordsMismatch);
       return;
     }
     if (password.length < 6) {
-      setState(
-        () => _error = 'La contraseña debe tener al menos 6 caracteres.',
-      );
+      setState(() => _error = context.l10n.errorShortPassword);
       return;
     }
 
@@ -60,10 +59,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
       context.go(Rutas.inicio);
     } on FirebaseAuthException catch (e) {
       if (!mounted) return;
-      setState(() => _error = AuthService.mensajeError(e));
+      setState(() => _error = AuthService.mensajeError(e, context.l10n));
     } catch (_) {
       if (!mounted) return;
-      setState(() => _error = 'Ocurrió un error. Intenta de nuevo.');
+      setState(() => _error = context.l10n.errorGeneric);
     } finally {
       if (mounted) {
         setState(() => _cargando = false);
@@ -77,7 +76,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Crear cuenta'),
+        title: Text(context.l10n.registerAppBar),
         backgroundColor: scheme.primary,
         foregroundColor: scheme.onPrimary,
       ),
@@ -88,7 +87,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                'Regístrate',
+                context.l10n.registerTitle,
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 28,
@@ -98,20 +97,20 @@ class _RegisterScreenState extends State<RegisterScreen> {
               ),
               const SizedBox(height: 8),
               Text(
-                'Crea tu cuenta para empezar a entrenar',
+                context.l10n.registerSubtitle,
                 textAlign: TextAlign.center,
                 style: TextStyle(fontSize: 16, color: scheme.onSurfaceVariant),
               ),
               const SizedBox(height: 32),
               CustomTextField(
                 controller: _emailController,
-                label: 'Correo electrónico',
+                label: context.l10n.loginEmail,
                 keyboardType: TextInputType.emailAddress,
               ),
               const SizedBox(height: 16),
               CustomTextField(
                 controller: _passwordController,
-                label: 'Contraseña',
+                label: context.l10n.loginPassword,
                 obscureText: !_verPassword,
                 suffixIcon: IconButton(
                   icon: Icon(
@@ -119,15 +118,15 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     color: scheme.primary,
                   ),
                   tooltip: _verPassword
-                      ? 'Ocultar contraseña'
-                      : 'Ver contraseña',
+                      ? context.l10n.loginHidePassword
+                      : context.l10n.loginShowPassword,
                   onPressed: () => setState(() => _verPassword = !_verPassword),
                 ),
               ),
               const SizedBox(height: 16),
               CustomTextField(
                 controller: _confirmController,
-                label: 'Confirmar contraseña',
+                label: context.l10n.registerConfirmPassword,
                 obscureText: !_verPassword,
               ),
               const SizedBox(height: 20),
@@ -140,7 +139,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 const SizedBox(height: 12),
               ],
               CustomButton(
-                text: _cargando ? 'Creando cuenta...' : 'Crear cuenta',
+                text: _cargando
+                    ? context.l10n.registerSubmitting
+                    : context.l10n.registerAppBar,
                 onPressed: _cargando ? () {} : _registrarse,
               ),
               const SizedBox(height: 12),
@@ -148,12 +149,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text(
-                    '¿Ya tienes cuenta?',
+                    context.l10n.registerAlreadyHaveAccount,
                     style: TextStyle(color: scheme.onSurfaceVariant),
                   ),
                   TextButton(
                     onPressed: () => context.go(Rutas.login),
-                    child: const Text('Inicia sesión'),
+                    child: Text(context.l10n.registerLoginLink),
                   ),
                 ],
               ),

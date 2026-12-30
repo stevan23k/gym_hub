@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gym_hub/l10n/localization.dart';
 import 'package:gym_hub/models/day.dart';
 import 'package:gym_hub/models/day_progress.dart';
 import 'package:gym_hub/widgets/day_cards.dart';
@@ -58,6 +59,9 @@ void main() {
     ) async {
       await tester.pumpWidget(
         const MaterialApp(
+          locale: Locale('es'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
             body: DayCard(
               day: 'Domingo',
@@ -87,6 +91,9 @@ void main() {
     ) async {
       await tester.pumpWidget(
         const MaterialApp(
+          locale: Locale('es'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
             body: DayCard(
               day: 'Jueves',
@@ -109,6 +116,9 @@ void main() {
     ) async {
       await tester.pumpWidget(
         const MaterialApp(
+          locale: Locale('es'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
             body: DayCard(
               day: 'Lunes',

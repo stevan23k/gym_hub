@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:go_router/go_router.dart';
+import 'package:gym_hub/l10n/localization.dart';
 import 'package:gym_hub/models/day.dart';
 import 'package:gym_hub/models/exercise_summary.dart';
 import 'package:gym_hub/services/exercise_service.dart';
@@ -69,6 +70,12 @@ class _EditExerciseScreenState extends State<EditExerciseScreen> {
   Future<void> _loadExercises() async {
     await ExerciseService.load();
     if (!mounted) return;
+    if (!_buscando) {
+      _selected = ExerciseService.findByName(widget.exercise.name);
+      if (_selected != null) {
+        _exerciseController.text = _selected!.nameFor(context.l10n.localeName);
+      }
+    }
     setState(() {});
   }
 
@@ -76,7 +83,8 @@ class _EditExerciseScreenState extends State<EditExerciseScreen> {
 
   List<ExerciseSummary> get _results {
     if (!_buscando || _query.isEmpty) return const [];
-    if (_selected != null && _selected!.nameEs.trim() == _query) {
+    if (_selected != null &&
+        _selected!.nameFor(context.l10n.localeName).trim() == _query) {
       return const [];
     }
     return ExerciseService.search(_query).take(5).toList();
@@ -86,7 +94,7 @@ class _EditExerciseScreenState extends State<EditExerciseScreen> {
     FocusScope.of(context).unfocus();
     setState(() {
       _selected = exercise;
-      _exerciseController.text = exercise.nameEs;
+      _exerciseController.text = exercise.nameFor(context.l10n.localeName);
       _imagePath = exercise.imageAsset;
     });
   }
@@ -108,7 +116,7 @@ class _EditExerciseScreenState extends State<EditExerciseScreen> {
   }
 
   Future<void> _guardar() async {
-    final name = _query;
+    final name = _selected?.nameEs ?? _query;
     final series = _positiveInt(_seriesController);
     final duration = _porTiempo ? _durationSeconds() : null;
     final reps = _porTiempo ? 0 : _positiveInt(_repsController);
@@ -118,8 +126,8 @@ class _EditExerciseScreenState extends State<EditExerciseScreen> {
         SnackBar(
           content: Text(
             _porTiempo
-                ? 'Completa el ejercicio, las series y el tiempo'
-                : 'Completa el ejercicio, las series y las repeticiones',
+                ? context.l10n.errorCompleteTimed
+                : context.l10n.errorCompleteReps,
           ),
         ),
       );
@@ -143,8 +151,9 @@ class _EditExerciseScreenState extends State<EditExerciseScreen> {
       if (mounted) context.pop(true);
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text('No se pudo guardar: $e')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(context.l10n.errorSave(e.toString()))),
+      );
     } finally {
       if (mounted) {
         setState(() => _guardando = false);
@@ -176,7 +185,7 @@ class _EditExerciseScreenState extends State<EditExerciseScreen> {
                   children: [
                     Expanded(
                       child: Text(
-                        exercise.nameEs,
+                        exercise.nameFor(context.l10n.localeName),
                         style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w600,
@@ -203,7 +212,7 @@ class _EditExerciseScreenState extends State<EditExerciseScreen> {
       backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
         title: Text(
-          'Editar ejercicio',
+          context.l10n.editExerciseTitle,
           style: TextStyle(
             fontWeight: FontWeight.bold,
             color: scheme.onPrimary,
@@ -220,7 +229,7 @@ class _EditExerciseScreenState extends State<EditExerciseScreen> {
             Padding(
               padding: const EdgeInsets.only(top: 20, bottom: 20),
               child: Text(
-                widget.dayName,
+                context.l10n.day(widget.dayName),
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 30,
@@ -235,19 +244,25 @@ class _EditExerciseScreenState extends State<EditExerciseScreen> {
                 _selected = null;
                 _buscando = true;
               }),
-              label: 'Ejercicio',
+              label: context.l10n.exercise,
             ),
             if (results.isNotEmpty) _buildResults(results),
             const SizedBox(height: 6),
             Text(
-              'Escribí para buscar otro ejercicio y cambiar su imagen',
+              context.l10n.editSearchHint,
               style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant),
             ),
             const SizedBox(height: 15),
             SegmentedButton<bool>(
-              segments: const [
-                ButtonSegment(value: false, label: Text('Repeticiones')),
-                ButtonSegment(value: true, label: Text('Tiempo')),
+              segments: [
+                ButtonSegment(
+                  value: false,
+                  label: Text(context.l10n.repsSegment),
+                ),
+                ButtonSegment(
+                  value: true,
+                  label: Text(context.l10n.timeSegment),
+                ),
               ],
               selected: {_porTiempo},
               showSelectedIcon: false,
@@ -263,7 +278,7 @@ class _EditExerciseScreenState extends State<EditExerciseScreen> {
                       controller: _seriesController,
                       keyboardType: TextInputType.number,
                       inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                      label: 'Series',
+                      label: context.l10n.sets,
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -272,7 +287,7 @@ class _EditExerciseScreenState extends State<EditExerciseScreen> {
                       controller: _minutesController,
                       keyboardType: TextInputType.number,
                       inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                      label: 'Minutos',
+                      label: context.l10n.minutes,
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -281,14 +296,14 @@ class _EditExerciseScreenState extends State<EditExerciseScreen> {
                       controller: _secondsController,
                       keyboardType: TextInputType.number,
                       inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                      label: 'Segundos',
+                      label: context.l10n.seconds,
                     ),
                   ),
                 ],
               ),
               const SizedBox(height: 8),
               Text(
-                'Duración de cada serie. Podés usar minutos, segundos o ambos.',
+                context.l10n.durationHint,
                 style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant),
               ),
             ] else
@@ -299,7 +314,7 @@ class _EditExerciseScreenState extends State<EditExerciseScreen> {
                       controller: _seriesController,
                       keyboardType: TextInputType.number,
                       inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                      label: 'Series',
+                      label: context.l10n.sets,
                     ),
                   ),
                   const SizedBox(width: 15),
@@ -308,7 +323,7 @@ class _EditExerciseScreenState extends State<EditExerciseScreen> {
                       controller: _repsController,
                       keyboardType: TextInputType.number,
                       inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                      label: 'Repeticiones',
+                      label: context.l10n.repsSegment,
                     ),
                   ),
                 ],
@@ -334,7 +349,7 @@ class _EditExerciseScreenState extends State<EditExerciseScreen> {
             ),
             const SizedBox(height: 25),
             CustomButton(
-              text: _guardando ? 'Guardando...' : 'Guardar cambios',
+              text: _guardando ? context.l10n.saving : context.l10n.saveChanges,
               onPressed: _guardando ? () {} : () => _guardar(),
             ),
             const SizedBox(height: 30),

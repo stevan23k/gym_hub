@@ -1,15 +1,15 @@
 import 'dart:async';
 
-import '../../widgets/day_cards.dart';
-import '../day_banner.dart';
-
 import 'package:flutter/material.dart';
 import 'package:gym_hub/constants.dart';
+import 'package:gym_hub/l10n/localization.dart';
 import 'package:gym_hub/models/day_progress.dart';
 import 'package:gym_hub/ruta/app_transitions.dart';
 import 'package:gym_hub/ruta/rutas.dart';
 import 'package:gym_hub/services/calendar_service.dart';
-import 'package:intl/intl.dart';
+
+import '../../widgets/day_cards.dart';
+import '../day_banner.dart';
 
 class Body extends StatefulWidget {
   const Body({super.key});
@@ -20,7 +20,6 @@ class Body extends StatefulWidget {
 
 class _BodyState extends State<Body> {
   late DateTime now;
-  late String dayWeek;
   late Timer timer;
 
   @override
@@ -33,7 +32,6 @@ class _BodyState extends State<Body> {
   void actualizar() {
     setState(() {
       now = DateTime.now();
-      dayWeek = DateFormat('EEEE', 'es').format(now);
     });
   }
 
@@ -47,7 +45,7 @@ class _BodyState extends State<Body> {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        DayBanner(title: dayWeek),
+        DayBanner(title: context.l10n.day(kDiasSemana[now.weekday - 1])),
         Expanded(
           child: SingleChildScrollView(
             padding: const EdgeInsets.only(bottom: kDockClearance),
