@@ -8,9 +8,35 @@ import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterActivity() {
     private val mediaPermissionChannel = "gym_hub/media_permission"
+    private var permissionResult: MethodChannel.Result? = null
+
+    override fun onRequestPermissionsResult(code: Int, permissions: Array<out String>, results: IntArray) {
+        super.onRequestPermissionsResult(code, permissions, results)
+        if (code == 802) {
+            permissionResult?.success(ReminderReceiver.allowed(this))
+            permissionResult = null
+        }
+    }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "pulse/reminders")
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "plan" -> {
+                        ReminderReceiver.refresh(this, call.arguments as String)
+                        result.success(null)
+                    }
+                    "allowed" -> result.success(ReminderReceiver.allowed(this))
+                    "request" -> {
+                        if (android.os.Build.VERSION.SDK_INT >= 33 && !ReminderReceiver.allowed(this)) {
+                            permissionResult = result
+                            requestPermissions(arrayOf("android.permission.POST_NOTIFICATIONS"), 802)
+                        } else result.success(ReminderReceiver.allowed(this))
+                    }
+                    else -> result.notImplemented()
+                }
+            }
 
         MethodChannel(
             flutterEngine.dartExecutor.binaryMessenger,

@@ -1,4 +1,11 @@
 {
+  "reminders": "Trainingserinnerungen",
+  "reminderHint": "Gegen 18 Uhr, falls du noch nicht trainiert hast. An Ruhetagen pausieren wir.",
+  "reminderDenied": "Aktiviere Pulse-Benachrichtigungen in den Android-Einstellungen.",
+  "reminderStreak": "Halte deine Serie aufrecht!",
+  "reminderTitle": "Dein Training wartet",
+  "reminderFocus": "Heute im Fokus: {muscle}. Öffne Pulse und leg los.",
+  "reminderStart": "Starte heute mit {exercise}.",
   "appName": "Pulse",
   "tabInicio": "Start",
   "tabCalendario": "Kalender",

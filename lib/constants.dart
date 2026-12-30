@@ -1,4 +1,4 @@
-const appVersion = '1.8.0';
+const appVersion = '1.9.0';
 
 /// Espacio inferior libre para que el contenido pase por detrás del dock
 /// flotante sin quedar tapado al llegar al final del scroll.

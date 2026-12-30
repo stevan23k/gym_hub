@@ -1,4 +1,11 @@
 {
+  "reminders": "Workout reminders",
+  "reminderHint": "Around 6 pm if you haven’t trained yet. We skip rest days.",
+  "reminderDenied": "Enable Pulse notifications in Android settings.",
+  "reminderStreak": "Keep your streak going!",
+  "reminderTitle": "Your workout is waiting",
+  "reminderFocus": "Today’s focus is {muscle}. Open Pulse to get started.",
+  "reminderStart": "Start today with {exercise}.",
   "appName": "Pulse",
   "tabInicio": "Home",
   "tabCalendario": "Calendar",

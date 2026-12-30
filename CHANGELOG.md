@@ -1,3 +1,7 @@
+## [1.9.0+15] - 2026-12-30
+### Agregado
+- En Configuración puedes activar recordatorios de rutina y racha hacia las 18:00. Se omiten los descansos y los días en que ya completaste un ejercicio.
+
 ## [1.8.0+14] - 2026-12-29
 ### Agregado
 - Puedes reordenar los ejercicios de cada día arrastrando el icono de la derecha. El orden se guarda automáticamente y cada ejercicio conserva su progreso.

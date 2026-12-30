@@ -1,3 +1,4 @@
+import 'package:gym_hub/services/reminders.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:gym_hub/firebase_options.dart';
@@ -15,6 +16,7 @@ void main() async {
   await LocalDatabase.init();
   await languageController.load();
   await themeController.load();
+  Reminders.start();
   runApp(const MyApp());
 }
 

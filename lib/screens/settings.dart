@@ -1,3 +1,4 @@
+import 'package:gym_hub/services/reminders.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:gym_hub/constants.dart';
@@ -17,6 +18,7 @@ class SettingsScreen extends StatefulWidget {
 }
 
 class _SettingsScreenState extends State<SettingsScreen> {
+  bool _changingReminder = false;
   bool _cerrando = false;
   bool _buscandoActualizacion = false;
 
@@ -251,6 +253,35 @@ class _SettingsScreenState extends State<SettingsScreen> {
         const SizedBox(height: 24),
         _SectionTitle(context.l10n.settingsPreferences),
         const SizedBox(height: 10),
+        if (Reminders.supported) ...[
+          ValueListenableBuilder<bool>(
+            valueListenable: Reminders.enabled,
+            builder: (context, enabled, _) => SwitchListTile(
+              secondary: const Icon(LucideIcons.bell),
+              title: Text(context.l10n.reminders),
+              subtitle: Text(context.l10n.reminderHint),
+              value: enabled,
+              onChanged: _changingReminder
+                  ? null
+                  : (value) async {
+                      setState(() => _changingReminder = true);
+                      try {
+                        final ok = await Reminders.toggle(value);
+                        if (!ok && context.mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(context.l10n.reminderDenied),
+                            ),
+                          );
+                        }
+                      } finally {
+                        if (mounted) setState(() => _changingReminder = false);
+                      }
+                    },
+            ),
+          ),
+          const SizedBox(height: 10),
+        ],
         const LanguageTile(),
         const SizedBox(height: 10),
         ValueListenableBuilder<AppThemeOption>(

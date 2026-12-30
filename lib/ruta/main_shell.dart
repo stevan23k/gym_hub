@@ -1,3 +1,4 @@
+import 'package:gym_hub/services/reminders.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -183,6 +184,7 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
+      unawaited(Reminders.refresh());
       unawaited(SyncService.pullAll());
     }
   }
