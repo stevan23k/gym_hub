@@ -132,6 +132,22 @@ class RoutinesService {
     unawaited(SyncService.pushPending());
   }
 
+  static Future<void> moveExercise(
+    String day,
+    int from,
+    int to,
+    List<String> expectedOrder,
+  ) async {
+    await LocalDatabase.moveExercise(
+      FirebasePaths.uid,
+      day,
+      from,
+      to,
+      expectedOrder,
+    );
+    unawaited(SyncService.pushPending());
+  }
+
   /// Elimina el ejercicio en la posición indicada.
   static Future<void> removeExercise(String day, int index) async {
     final uid = FirebasePaths.uid;

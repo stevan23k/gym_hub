@@ -1,3 +1,7 @@
+## [1.8.0+14] - 2026-12-29
+### Agregado
+- Puedes reordenar los ejercicios de cada día arrastrando el icono de la derecha. El orden se guarda automáticamente y cada ejercicio conserva su progreso.
+
 ## [1.7.0+13] - 2026-12-29
 ### Agregado
 - En la vista previa de 467 ejercicios puedes alternar entre la posición inicial y la final desde el buscador o desde tu rutina.

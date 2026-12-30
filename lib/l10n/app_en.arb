@@ -183,6 +183,8 @@
     }
   },
   "infoCopyTooltip": "Copy routine to other days",
+  "reorderHint": "Drag the handle on the right to reorder. Hold an exercise to edit or delete it.",
+  "reorderError": "Could not save the order. Please try again.",
   "infoHoldHint": "Long-press an exercise to edit or delete it",
   "infoLoadRoutineError": "Error loading routine: {error}",
   "@infoLoadRoutineError": {

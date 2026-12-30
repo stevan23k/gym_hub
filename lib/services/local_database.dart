@@ -294,6 +294,20 @@ class LocalDatabase {
     });
   }
 
+  static Future<DayRoutine> moveExercise(
+    String uid,
+    String day,
+    int from,
+    int to,
+    List<String> expectedOrder,
+  ) {
+    return _modificarRutina(
+      uid,
+      day,
+      (routine) => routine.moveExercise(from, to, expectedOrder),
+    );
+  }
+
   static Future<DayRoutine> removeExercise(String uid, String day, int index) {
     return _modificarRutina(uid, day, (routine) {
       if (index < 0 || index >= routine.exercises.length) return routine;

@@ -183,6 +183,8 @@
     }
   },
   "infoCopyTooltip": "Enviar rutina a otros días",
+  "reorderHint": "Arrastra el icono de la derecha para ordenar. Mantén pulsado el ejercicio para editarlo o eliminarlo.",
+  "reorderError": "No se pudo guardar el orden. Inténtalo de nuevo.",
   "infoHoldHint": "Mantén presionado un ejercicio para editarlo o eliminarlo",
   "infoLoadRoutineError": "Error al cargar la rutina: {error}",
   "@infoLoadRoutineError": {

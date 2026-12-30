@@ -374,7 +374,9 @@ class _InfoDayScreenState extends State<InfoDayScreen> {
                 Padding(
                   padding: const EdgeInsets.only(bottom: 12, right: 70),
                   child: Text(
-                    context.l10n.infoHoldHint,
+                    exercises.length > 1
+                        ? context.l10n.reorderHint
+                        : context.l10n.infoHoldHint,
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 12,
@@ -418,12 +420,39 @@ class _InfoDayScreenState extends State<InfoDayScreen> {
 
         final completed = historySnapshot.data ?? const <String>{};
 
-        return ListView.builder(
+        return ReorderableListView.builder(
+          buildDefaultDragHandles: false,
+          proxyDecorator: (child, index, animation) =>
+              Material(type: MaterialType.transparency, child: child),
+          onReorderItem: (from, to) async {
+            if (from == to) return;
+            try {
+              await RoutinesService.moveExercise(
+                widget.dayName,
+                from,
+                to,
+                exercises.map((e) => e.storageId).toList(),
+              );
+            } catch (_) {
+              if (context.mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text(context.l10n.reorderError)),
+                );
+              }
+            }
+          },
           padding: const EdgeInsets.only(top: 10, bottom: 100),
           itemCount: exercises.length,
           itemBuilder: (context, index) {
             final exercise = exercises[index];
+            final id = exercise.storageId;
+            final occurrence = exercises
+                .take(index)
+                .where((e) => e.storageId == id)
+                .length;
             return _ExercisePill(
+              key: ValueKey((id, occurrence)),
+              dragIndex: exercises.length > 1 ? index : null,
               exercise: exercise,
               completed: completed.contains(exercise.storageId),
               onChanged: (value) => _setCompleted(exercise, value ?? false),
@@ -798,6 +827,8 @@ class _Error extends StatelessWidget {
 
 class _ExercisePill extends StatelessWidget {
   const _ExercisePill({
+    required super.key,
+    required this.dragIndex,
     required this.exercise,
     required this.completed,
     required this.onChanged,
@@ -807,6 +838,7 @@ class _ExercisePill extends StatelessWidget {
 
   final RoutineExercise exercise;
   final bool completed;
+  final int? dragIndex;
   final ValueChanged<bool?> onChanged;
   final VoidCallback onTap;
   final void Function(ContainerTransformOrigin? origin) onLongPress;
@@ -814,6 +846,10 @@ class _ExercisePill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final imageSize =
+        MediaQuery.sizeOf(context).width < 380 && dragIndex != null
+        ? 46.0
+        : 70.0;
     final foreground = completed ? scheme.onPrimaryContainer : scheme.primary;
     final cardColor = completed ? scheme.primaryContainer : scheme.surface;
 
@@ -894,8 +930,8 @@ class _ExercisePill extends StatelessWidget {
                     borderRadius: BorderRadius.circular(35),
                     child: exercise.image == null
                         ? SizedBox(
-                            width: 70,
-                            height: 70,
+                            width: imageSize,
+                            height: imageSize,
                             child: Icon(
                               LucideIcons.dumbbell,
                               size: 34,
@@ -904,11 +940,22 @@ class _ExercisePill extends StatelessWidget {
                           )
                         : Image.asset(
                             exercise.image!,
-                            width: 70,
-                            height: 70,
+                            width: imageSize,
+                            height: imageSize,
                             fit: BoxFit.cover,
                           ),
                   ),
+                  if (dragIndex != null)
+                    ReorderableDragStartListener(
+                      index: dragIndex!,
+                      child: SizedBox.square(
+                        dimension: 48,
+                        child: Icon(
+                          Icons.drag_handle_rounded,
+                          color: foreground,
+                        ),
+                      ),
+                    ),
                 ],
               ),
             ),

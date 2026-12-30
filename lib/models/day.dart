@@ -92,6 +92,19 @@ class DayRoutine {
   final bool isRestDay;
   final List<RoutineExercise> exercises;
 
+  DayRoutine moveExercise(int from, int to, List<String> expectedOrder) {
+    // Evita mover otro ejercicio si la rutina cambió durante el arrastre.
+    if (exercises.length != expectedOrder.length ||
+        exercises.asMap().entries.any(
+          (entry) => entry.value.storageId != expectedOrder[entry.key],
+        )) {
+      throw StateError('Routine changed during reorder');
+    }
+    final ordered = [...exercises];
+    ordered.insert(to, ordered.removeAt(from));
+    return copyWith(exercises: ordered);
+  }
+
   DayRoutine copyWith({
     String? name,
     bool? isRestDay,

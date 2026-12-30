@@ -183,6 +183,8 @@
     }
   },
   "infoCopyTooltip": "Routine auf andere Tage übertragen",
+  "reorderHint": "Zum Sortieren am rechten Griff ziehen. Zum Bearbeiten oder Löschen die Übung gedrückt halten.",
+  "reorderError": "Die Reihenfolge konnte nicht gespeichert werden. Versuche es erneut.",
   "infoHoldHint": "Halte eine Übung gedrückt, um sie zu bearbeiten oder zu löschen",
   "infoLoadRoutineError": "Fehler beim Laden der Routine: {error}",
   "@infoLoadRoutineError": {

@@ -2,6 +2,35 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:gym_hub/models/day.dart';
 
 void main() {
+  test('reordenar conserva los identificadores y los datos al guardar y volver a abrir', () {
+    final day = DayRoutine(
+      name: 'Martes',
+      exercises: [
+        const RoutineExercise(
+          id: 'a',
+          name: 'Plancha',
+          series: 2,
+          reps: 0,
+          durationSeconds: 45,
+        ),
+        const RoutineExercise(
+          id: 'b',
+          name: 'Plancha',
+          series: 2,
+          reps: 0,
+          durationSeconds: 45,
+        ),
+        const RoutineExercise(id: 'c', name: 'Remo', series: 3, reps: 10),
+      ],
+    );
+    final moved = day.moveExercise(0, 2, ['a', 'b', 'c']);
+    final saved = DayRoutine.fromJson(moved.toJson());
+    expect(saved.exercises.map((e) => e.storageId), ['b', 'c', 'a']);
+    expect(saved.exercises.last.durationSeconds, 45);
+    expect(saved.moveExercise(2, 0, ['b', 'c', 'a']).toJson(), day.toJson());
+    expect(() => saved.moveExercise(0, 1, ['a', 'b', 'c']), throwsStateError);
+  });
+
   group('RoutineExercise por tiempo', () {
     test('conserva los identificadores de los ejercicios antiguos', () {
       expect(RoutineExercise.idFrom('Sentadilla', 4, 10), 'sentadilla|4|10');
